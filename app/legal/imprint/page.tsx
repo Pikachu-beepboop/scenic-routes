@@ -1,3 +1,4 @@
+import Link from "next/link";
 import LegalLayout from "../LegalLayout";
 
 export default function ImprintPage() {
@@ -13,11 +14,27 @@ export default function ImprintPage() {
       </p>
 
       <h2>Kontakt</h2>
+      {/* GEÄNDERT: Platzhalter entfernt; zweiter Kontaktweg = Kontaktformular (§ 5 Abs. 1 Nr. 2 DDG) */}
       <p>
-        E-Mail: <span className="lp-fill">contact@explorescenicroutes.com</span>
+        E-Mail: <a href="mailto:contact@explorescenicroutes.com">contact@explorescenicroutes.com</a>
         <br />
-        Telefon: <span className="lp-fill">[Telefonnummer eintragen – oder Zeile durch Kontaktformular ersetzen]</span>
+        Kontaktformular: <Link href="/contact">explorescenicroutes.com/contact</Link>
       </p>
+      <p>Anfragen über das Kontaktformular beantworten wir in der Regel innerhalb von 1–2 Werktagen.</p>
+
+      {/* NEU: Kontaktstelle nach Digital Services Act */}
+      <h2>Zentrale Kontaktstelle nach Art. 11 und 12 DSA</h2>
+      <p>
+        Für Behörden der EU-Mitgliedstaaten, die Europäische Kommission und das Europäische Gremium für digitale
+        Dienste sowie für Nutzerinnen und Nutzer unseres Dienstes sind wir über folgende zentrale Kontaktstelle
+        elektronisch erreichbar:
+      </p>
+      <p>
+        E-Mail: <a href="mailto:contact@explorescenicroutes.com">contact@explorescenicroutes.com</a>
+        <br />
+        Kontaktformular: <Link href="/contact">explorescenicroutes.com/contact</Link>
+      </p>
+      <p>Die Kommunikation ist auf Deutsch und Englisch möglich.</p>
 
       <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 Medienstaatsvertrag (MStV)</h2>
       <p>

@@ -7,6 +7,8 @@ import { supabase, getSessionSafe } from '../../lib/supabase';
 import { signOutSafe } from '../../lib/useAuth';
 // NEU: Admin-Prüfung über Supabase-Funktion is_admin()
 import { checkIsAdmin } from '../../lib/useIsAdmin';
+// NEU: Nachrichten aus dem Kontaktformular
+import ContactMessagesTab, { useNewMessageCount } from './ContactMessagesTab';
 import * as XLSX from 'xlsx';
 
 // ---------- Auth ----------
@@ -208,7 +210,8 @@ type ProfileRow = {
   updated_at: string | null;
 };
 
-type Tab = 'import' | 'routes' | 'featured' | 'users' | 'stats';
+// GEÄNDERT: neuer Tab 'messages' (Kontaktformular)
+type Tab = 'import' | 'routes' | 'featured' | 'users' | 'stats' | 'messages';
 
 export default function AdminPage() {
   const router = useRouter();
@@ -216,6 +219,10 @@ export default function AdminPage() {
   const [isAuthorized, setIsAuthorized] = useState(false);
 
   const [activeTab, setActiveTab] = useState<Tab>('import');
+  // NEU: Badge-Zähler für offene Kontaktnachrichten (refresh nach Änderungen im Tab)
+  const [messagesRefresh, setMessagesRefresh] = useState(0);
+  // NEU: offene Kontaktnachrichten zählen (nur für Admins)
+  const newMessages = useNewMessageCount(isAuthorized, messagesRefresh);
 
   // ---------- Import state ----------
   const [loading, setLoading] = useState(false);
@@ -968,6 +975,8 @@ export default function AdminPage() {
     { key: 'featured', label: 'Featured' },
     { key: 'users', label: 'Users' },
     { key: 'stats', label: 'Stats' },
+    // NEU: Kontaktformular – Zahl = offene Nachrichten
+    { key: 'messages', label: newMessages ? `Messages (${newMessages})` : 'Messages' },
   ];
 
   return (
@@ -1535,6 +1544,11 @@ export default function AdminPage() {
       )}
 
       {/* ============ USERS TAB ============ */}
+      {/* NEU: Nachrichten aus dem Kontaktformular */}
+      {activeTab === 'messages' && (
+        <ContactMessagesTab onChanged={() => setMessagesRefresh((n) => n + 1)} />
+      )}
+
       {activeTab === 'users' && (
         <main className="max-w-5xl mx-auto px-6 py-12">
           <h1 className="text-4xl font-bold mb-2">Users</h1>

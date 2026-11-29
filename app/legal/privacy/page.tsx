@@ -272,9 +272,18 @@ export default function PrivacyPolicyPage() {
       {/* ------------------------------------------------------------------ 7 */}
       <h2>7. Kontaktaufnahme und Feedback</h2>
       <p>
-        Wenn Sie uns per E-Mail oder über die Support- und Feedbackfunktion kontaktieren, verarbeiten wir die
-        von Ihnen übermittelten Angaben – insbesondere Ihre E-Mail-Adresse, gegebenenfalls Ihren Namen, den
-        Inhalt der Nachricht sowie Datum und Uhrzeit.
+        Wenn Sie uns per E-Mail, über das Kontaktformular oder über die Support- und Feedbackfunktion
+        kontaktieren, verarbeiten wir die von Ihnen übermittelten Angaben – insbesondere Ihre E-Mail-Adresse,
+        gegebenenfalls Ihren Namen, das gewählte Thema, den Inhalt der Nachricht, die eingestellte Sprache sowie
+        Datum und Uhrzeit.
+      </p>
+      {/* NEU: Kontaktformular */}
+      <p>
+        Nachrichten aus dem Kontaktformular werden in unserer Datenbank bei Supabase (siehe Abschnitt 5)
+        gespeichert und sind nur für uns als Betreiber einsehbar. Sind Sie beim Absenden angemeldet, ordnen wir
+        die Nachricht Ihrem Benutzerkonto zu. Zum Schutz vor automatisierten Spam-Nachrichten verwenden wir ein
+        verstecktes Formularfeld, eine Mindestwartezeit sowie eine Begrenzung der Anzahl von Nachrichten pro
+        E-Mail-Adresse und Stunde; dafür setzen wir weder Cookies noch Dienste Dritter ein.
       </p>
       <p>
         Betrifft Ihre Anfrage Ihr Benutzerkonto oder die Nutzung unserer Funktionen, ist Rechtsgrundlage

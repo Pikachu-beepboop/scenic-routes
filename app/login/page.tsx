@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { supabase, getSessionSafe } from "../../lib/supabase";
 // NEU: Admin-Prüfung über Supabase-Funktion is_admin()
 import { checkIsAdmin } from "../../lib/useIsAdmin";
+// NEU: Fassung der Nutzungsbedingungen für den Zustimmungs-Nachweis
+import { TERMS_VERSION } from "../../lib/legal";
 import { useLanguage } from "@/app/LanguageContext";
 
 // GEÄNDERT: Admin-Status kommt jetzt aus der Datenbank (lib/useIsAdmin.ts) statt aus NEXT_PUBLIC_ADMIN_EMAILS.
@@ -27,6 +29,8 @@ function LoginPageInner() {
   const [navScrolled, setNavScrolled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  // NEU: Zustimmung zu den Nutzungsbedingungen (nur im Registrieren-Modus nötig)
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const redirectPath = useMemo(() => {
     const rawRedirect = searchParams.get("redirect");
@@ -86,6 +90,11 @@ function LoginPageInner() {
   // Der App-Name/Support-E-Mail im Google-Fenster kommen weiterhin aus dem
   // OAuth-Zustimmungsbildschirm in der Google Cloud Console.
   async function handleGoogleLogin() {
+    // NEU: Wer sich neu registriert, muss vorher die Nutzungsbedingungen akzeptieren
+    if (mode === "register" && !acceptedTerms) {
+      setError(t("login.terms.required"));
+      return;
+    }
     setError("");
     setGoogleLoading(true);
 
@@ -124,6 +133,7 @@ function LoginPageInner() {
     setSuccess("");
     setIsRegistered(false);
     setIsResetSent(false);
+    setAcceptedTerms(false); // NEU
   }
 
   function switchMode(m: "login" | "register" | "reset") {
@@ -158,6 +168,12 @@ function LoginPageInner() {
   }
 
   async function handleRegister() {
+    // NEU: ohne Zustimmung keine Registrierung
+    if (!acceptedTerms) {
+      setError(t("login.terms.required"));
+      return;
+    }
+
     setLoading(true);
     setError("");
 
@@ -167,6 +183,9 @@ function LoginPageInner() {
       options: {
         data: {
           full_name: name,
+          // NEU: Nachweis, wann welcher Fassung der Nutzungsbedingungen zugestimmt wurde
+          terms_version: TERMS_VERSION,
+          terms_accepted_at: new Date().toISOString(),
         },
       },
     });
@@ -301,6 +320,11 @@ function LoginPageInner() {
 
         /* MSG */
         .lp-error { font-size:12px; color:#e08080; margin-bottom:12px; line-height:1.5; }
+        /* NEU: Checkbox Nutzungsbedingungen + Hinweis für Google */
+        .lp-terms { display:flex; align-items:flex-start; gap:10px; margin:2px 0 16px; font-size:12px; line-height:1.55; color:var(--muted); cursor:pointer; text-align:left; }
+        .lp-terms input { flex-shrink:0; width:16px; height:16px; margin:1px 0 0; accent-color:var(--gold); cursor:pointer; }
+        .lp-terms a, .lp-terms-hint a { color:var(--gold); text-decoration:underline; text-underline-offset:2px; }
+        .lp-terms-hint { margin:14px 0 0; font-size:11px; line-height:1.55; color:var(--dim); text-align:center; }
         .lp-success { font-size:12px; color:#86c9a0; margin-bottom:12px; line-height:1.5; }
 
         /* SUBMIT BTN */
@@ -622,13 +646,34 @@ function LoginPageInner() {
                         </button>
                       )}
 
+                      {/* NEU: Zustimmung zu den Nutzungsbedingungen (gilt auch für "Mit Google fortfahren") */}
+                      {mode === "register" && (
+                        <label className="lp-terms">
+                          <input
+                            type="checkbox"
+                            checked={acceptedTerms}
+                            onChange={(e) => {
+                              setAcceptedTerms(e.target.checked);
+                              if (e.target.checked) setError("");
+                            }}
+                          />
+                          <span>
+                            {t("login.terms.before")}
+                            <Link href="/legal/terms" target="_blank">{t("login.terms.termsLink")}</Link>
+                            {t("login.terms.middle")}
+                            <Link href="/legal/privacy" target="_blank">{t("login.terms.privacyLink")}</Link>
+                            {t("login.terms.after")}
+                          </span>
+                        </label>
+                      )}
+
                       {error && <p className="lp-error">{error}</p>}
                       {success && <p className="lp-success">{success}</p>}
 
                       <button
                         className="lp-submit"
                         type="button"
-                        disabled={loading}
+                        disabled={loading || (mode === "register" && !acceptedTerms)}
                         onClick={mode === "login" ? handleLogin : handleRegister}
                       >
                         {loading
@@ -637,6 +682,17 @@ function LoginPageInner() {
                           ? t("login.submit.signIn")
                           : t("login.submit.createAccount")}
                       </button>
+
+                      {/* NEU: Hinweis für neue Google-Nutzer im Anmelde-Modus (Google legt das Konto beim ersten Login an) */}
+                      {mode === "login" && (
+                        <p className="lp-terms-hint">
+                          {t("login.terms.googleBefore")}
+                          <Link href="/legal/terms" target="_blank">{t("login.terms.termsLink")}</Link>
+                          {t("login.terms.googleMiddle")}
+                          <Link href="/legal/privacy" target="_blank">{t("login.terms.privacyLink")}</Link>
+                          {t("login.terms.googleAfter")}
+                        </p>
+                      )}
 
                       <div className="lp-switch">
                         {mode === "login" ? (

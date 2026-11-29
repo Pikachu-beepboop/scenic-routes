@@ -520,8 +520,12 @@ export const translations = {
   "profile.support.feedback":  { en: "Send Feedback",                 de: "Feedback senden",              ru: "Отправить отзыв" },
 
   // Support-Tab — Contact/Feedback-Einleitungstexte
-  "profile.support.contact.intro":  { en: "Have a question or need help? Just send us an email:", de: "Hast du eine Frage oder brauchst Unterstützung? Schreib uns einfach eine E-Mail:", ru: "Есть вопрос или нужна помощь? Просто напишите нам на почту:" },
-  "profile.support.feedback.intro": { en: "We'd love to hear your feedback, ideas, or bug reports — just email us:", de: "Wir freuen uns über dein Feedback, Ideen oder Fehlermeldungen — schreib uns einfach:", ru: "Будем рады вашим отзывам, идеям или сообщениям об ошибках — просто напишите нам:" },
+  // GEÄNDERT: Verweis auf das Kontaktformular statt nur E-Mail
+  "profile.support.contact.intro":  { en: "Have a question or need help? Use our contact form — or email us directly.", de: "Hast du eine Frage oder brauchst Unterstützung? Schreib uns über das Kontaktformular – oder direkt per E-Mail.", ru: "Есть вопрос или нужна помощь? Воспользуйся формой обратной связи — или напиши нам на почту." },
+  "profile.support.feedback.intro": { en: "We'd love to hear your feedback, ideas, or bug reports — send them via the form or by email.", de: "Wir freuen uns über dein Feedback, Ideen oder Fehlermeldungen – über das Formular oder per E-Mail.", ru: "Будем рады отзывам, идеям или сообщениям об ошибках — через форму или по email." },
+  // NEU: Buttons zum Kontaktformular
+  "profile.support.contact.formButton":  { en: "Open contact form",  de: "Zum Kontaktformular", ru: "Открыть форму" },
+  "profile.support.feedback.formButton": { en: "Send feedback",      de: "Feedback senden",     ru: "Отправить отзыв" },
 
   // Support-Tab — FAQ-Einträge (Fragen & Antworten)
   "profile.support.faq.q1": { en: "How do I save a route to “My Trips”?", de: "Wie speichere ich eine Route in „My Trips“?", ru: "Как сохранить маршрут в «My Trips»?" },
@@ -680,6 +684,45 @@ export const translations = {
   "login.confirm.confirmSentText":   { en: "We've sent a confirmation link to",   de: "Wir haben einen Bestätigungslink gesendet an", ru: "Мы отправили ссылку для подтверждения на" },
   "login.confirm.checkInbox":        { en: "Please check your inbox to proceed.", de: "Bitte überprüfe dein Postfach, um fortzufahren.", ru: "Пожалуйста, проверь почту, чтобы продолжить." },
   "login.confirm.backToSignIn":      { en: "Back to Sign In",        de: "Zurück zur Anmeldung",    ru: "Назад ко входу" },
+
+  // NEU: Zustimmung zu den Nutzungsbedingungen bei der Registrierung
+  "login.terms.before":      { en: "I accept the ",                de: "Ich akzeptiere die ",                 ru: "Я принимаю " },
+  "login.terms.termsLink":   { en: "Terms of Use",                 de: "Nutzungsbedingungen",                  ru: "Условия использования" },
+  "login.terms.middle":      { en: " and have read the ",          de: " und habe die ",                      ru: " и ознакомился(-ась) с " },
+  "login.terms.privacyLink": { en: "Privacy Policy",               de: "Datenschutzerklärung",                ru: "Политикой конфиденциальности" },
+  "login.terms.after":       { en: ".",                            de: " zur Kenntnis genommen.",             ru: "." },
+  "login.terms.required":    { en: "Please accept the Terms of Use to create an account.", de: "Bitte akzeptiere die Nutzungsbedingungen, um ein Konto zu erstellen.", ru: "Пожалуйста, прими Условия использования, чтобы создать аккаунт." },
+  "login.terms.googleBefore": { en: "New here? By continuing with Google you accept the ", de: "Neu hier? Mit der Anmeldung über Google akzeptierst du die ", ru: "Впервые здесь? Продолжая через Google, ты принимаешь " },
+  "login.terms.googleMiddle": { en: " and acknowledge the ",       de: " und nimmst die ",                    ru: " и подтверждаешь, что ознакомился(-ась) с " },
+  "login.terms.googleAfter":  { en: ".",                           de: " zur Kenntnis.",                      ru: "." },
+
+  // NEU: Kontaktseite (/contact)
+  "contact.title":          { en: "Contact",                        de: "Kontakt",                              ru: "Контакты" },
+  "contact.intro":          { en: "Questions, feedback or a legal concern? Write to us — we usually reply within 1–2 working days.", de: "Fragen, Feedback oder ein rechtliches Anliegen? Schreib uns – wir antworten in der Regel innerhalb von 1–2 Werktagen.", ru: "Вопросы, отзывы или юридический вопрос? Напиши нам — обычно мы отвечаем в течение 1–2 рабочих дней." },
+  "contact.emailAlt":       { en: "You can also email us directly at", de: "Du erreichst uns auch direkt per E-Mail unter", ru: "Также можно написать нам напрямую на" },
+  "contact.field.name":     { en: "Name",                           de: "Name",                                 ru: "Имя" },
+  "contact.field.email":    { en: "Email",                          de: "E-Mail",                               ru: "Email" },
+  "contact.field.topic":    { en: "Topic",                          de: "Thema",                                ru: "Тема" },
+  "contact.field.message":  { en: "Message",                        de: "Nachricht",                            ru: "Сообщение" },
+  "contact.topic.general":  { en: "General question",               de: "Allgemeine Frage",                     ru: "Общий вопрос" },
+  "contact.topic.feedback": { en: "Feedback & ideas",               de: "Feedback & Ideen",                     ru: "Отзывы и идеи" },
+  "contact.topic.privacy":  { en: "Privacy / my data",              de: "Datenschutz / meine Daten",            ru: "Конфиденциальность / мои данные" },
+  "contact.topic.legal":    { en: "Legal notice / report content",  de: "Rechtliches / Inhalt melden",          ru: "Правовой вопрос / пожаловаться на контент" },
+  "contact.placeholder.message": { en: "How can we help?",          de: "Wie können wir helfen?",               ru: "Чем мы можем помочь?" },
+  "contact.privacyNote.before": { en: "We use your details only to answer your request. More in our ", de: "Wir verwenden deine Angaben nur, um deine Anfrage zu beantworten. Mehr dazu in unserer ", ru: "Мы используем твои данные только для ответа на запрос. Подробнее — в нашей " },
+  "contact.privacyNote.link":   { en: "Privacy Policy",             de: "Datenschutzerklärung",                 ru: "Политике конфиденциальности" },
+  "contact.submit":         { en: "Send message",                   de: "Nachricht senden",                     ru: "Отправить сообщение" },
+  "contact.sending":        { en: "Sending…",                       de: "Wird gesendet…",                       ru: "Отправка…" },
+  "contact.success.title":  { en: "Thank you!",                     de: "Danke dir!",                           ru: "Спасибо!" },
+  "contact.success.text":   { en: "Your message has arrived. We'll get back to you by email as soon as possible.", de: "Deine Nachricht ist angekommen. Wir melden uns so schnell wie möglich per E-Mail.", ru: "Сообщение получено. Мы ответим по email как можно скорее." },
+  "contact.success.again":  { en: "Send another message",           de: "Weitere Nachricht senden",             ru: "Отправить ещё одно сообщение" },
+  "contact.error.name":     { en: "Please enter your name.",        de: "Bitte gib deinen Namen ein.",          ru: "Пожалуйста, укажи имя." },
+  "contact.error.email":    { en: "Please enter a valid email address.", de: "Bitte gib eine gültige E-Mail-Adresse ein.", ru: "Пожалуйста, укажи корректный email." },
+  "contact.error.message":  { en: "Please write at least 10 characters.", de: "Bitte schreib mindestens 10 Zeichen.", ru: "Пожалуйста, напиши не менее 10 символов." },
+  "contact.error.rateLimited": { en: "You've sent several messages in a short time. Please try again later or email us directly.", de: "Du hast in kurzer Zeit mehrere Nachrichten gesendet. Bitte versuch es später erneut oder schreib uns direkt per E-Mail.", ru: "Ты отправил(-а) несколько сообщений за короткое время. Попробуй позже или напиши нам на email." },
+  "contact.error.generic":  { en: "Sending failed. Please try again or email us directly.", de: "Senden hat nicht geklappt. Bitte versuch es erneut oder schreib uns direkt per E-Mail.", ru: "Не удалось отправить. Попробуй ещё раз или напиши нам на email." },
+  "contact.dsa.title":      { en: "Central contact point (DSA)",    de: "Zentrale Kontaktstelle (DSA)",         ru: "Единая контактная точка (DSA)" },
+  "contact.dsa.text":       { en: "This form and the email address above are our central contact point for users and authorities under Art. 11 and 12 of the Digital Services Act. Languages: German, English.", de: "Dieses Formular und die oben genannte E-Mail-Adresse sind unsere zentrale Kontaktstelle für Nutzer und Behörden nach Art. 11 und 12 des Digital Services Act. Sprachen: Deutsch, Englisch.", ru: "Эта форма и указанный выше email — наша единая контактная точка для пользователей и органов власти согласно ст. 11 и 12 Digital Services Act. Языки: немецкий, английский." },
 
 } as const;
 

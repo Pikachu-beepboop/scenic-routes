@@ -55,8 +55,10 @@ const FOOTER_COLUMNS: { id: string; headingKey: TranslationKey; links: FooterLin
     headingKey: "footer.col.support",
     links: [
       { key: "footer.link.faq", href: "/support", loggedInHref: "/profile?tab=support" },
-      { key: "footer.link.contact", href: "/support", loggedInHref: "/profile?tab=support" },
-      { key: "footer.link.sendFeedback", href: "/support", loggedInHref: "/profile?tab=support" },
+      // GEÄNDERT: Kontakt führt jetzt zum Kontaktformular (zweiter Kontaktweg im Impressum)
+      { key: "footer.link.contact", href: "/contact" },
+      // GEÄNDERT: Feedback ebenfalls übers Kontaktformular (Thema vorausgewählt)
+      { key: "footer.link.sendFeedback", href: "/contact?topic=feedback" },
     ],
   },
   {
