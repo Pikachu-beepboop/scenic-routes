@@ -1,5 +1,14 @@
 import Link from "next/link";
 import LegalLayout from "../LegalLayout";
+import { pageMetadata } from "../../../lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Impressum",
+  description:
+    "Impressum von Scenic Routes – Anbieterkennzeichnung und Kontaktangaben nach § 5 DDG.",
+  path: "/legal/imprint",
+  locale: "de_DE",
+});
 
 export default function ImprintPage() {
   return (
