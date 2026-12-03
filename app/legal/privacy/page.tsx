@@ -1,4 +1,13 @@
 import LegalLayout from "../LegalLayout";
+import { pageMetadata } from "../../../lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Datenschutzerklärung",
+  description:
+    "Datenschutzerklärung von Scenic Routes – welche Daten wir verarbeiten, wofür und welche Rechte du hast.",
+  path: "/legal/privacy",
+  locale: "de_DE",
+});
 
 export default function PrivacyPolicyPage() {
   return (

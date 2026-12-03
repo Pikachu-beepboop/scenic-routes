@@ -1,0 +1,71 @@
+import type { MetadataRoute } from "next";
+import { supabasePublic, withTimeout } from "../lib/supabase";
+import { SITE_URL } from "../lib/seo";
+
+// Wird pro Request erzeugt, damit neu angelegte Routen sofort in der Sitemap
+// stehen (kein Rebuild nötig). Cloudflare Pages verlangt für dynamische Routen
+// die Edge-Runtime – siehe ROUTING.md.
+export const runtime = "edge";
+export const dynamic = "force-dynamic";
+
+const STATIC_PAGES: {
+  path: string;
+  changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
+  priority: number;
+}[] = [
+  { path: "/", changeFrequency: "weekly", priority: 1 },
+  { path: "/explore", changeFrequency: "daily", priority: 0.9 },
+  { path: "/plan", changeFrequency: "monthly", priority: 0.7 },
+  { path: "/about", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/contact", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/support", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/legal/imprint", changeFrequency: "yearly", priority: 0.1 },
+  { path: "/legal/privacy", changeFrequency: "yearly", priority: 0.1 },
+  { path: "/legal/terms", changeFrequency: "yearly", priority: 0.1 },
+];
+
+type RouteRow = { id: string; updated_at?: string | null; created_at?: string | null };
+
+/**
+ * Lädt alle Routen-IDs. Alle Zeilen in `routes` sind öffentlich (Explore zeigt
+ * sie ungefiltert), es gibt keine Entwurfs-Spalte. Für `lastModified` wird
+ * `updated_at` bzw. `created_at` genutzt, falls die Spalte existiert – sonst
+ * bleibt das Feld leer, statt ein falsches Datum zu behaupten.
+ */
+async function loadRoutes(): Promise<RouteRow[]> {
+  for (const columns of ["id, updated_at", "id, created_at", "id"]) {
+    try {
+      const { data, error } = await withTimeout(
+        supabasePublic.from("routes").select(columns),
+        10000
+      );
+      if (!error) return (data ?? []) as unknown as RouteRow[];
+    } catch (err) {
+      console.error("sitemap: routes konnten nicht geladen werden:", err);
+      return [];
+    }
+  }
+  return [];
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const routes = await loadRoutes();
+
+  const staticEntries: MetadataRoute.Sitemap = STATIC_PAGES.map((page) => ({
+    url: `${SITE_URL}${page.path === "/" ? "" : page.path}`,
+    changeFrequency: page.changeFrequency,
+    priority: page.priority,
+  }));
+
+  const routeEntries: MetadataRoute.Sitemap = routes.map((route) => {
+    const modified = route.updated_at ?? route.created_at;
+    return {
+      url: `${SITE_URL}/routedetail/${encodeURIComponent(route.id)}`,
+      ...(modified ? { lastModified: new Date(modified) } : {}),
+      changeFrequency: "monthly",
+      priority: 0.8,
+    };
+  });
+
+  return [...staticEntries, ...routeEntries];
+}

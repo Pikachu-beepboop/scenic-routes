@@ -5,6 +5,7 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { UnitProvider } from "./UnitContext";
 import { LanguageProvider } from "./LanguageContext";
 import CookieBanner from "./components/CookieBanner";
+import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../lib/seo";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,8 +17,31 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Scenic Routes",
-  description: "Curating the world's most breathtaking driving routes.",
+  metadataBase: new URL(SITE_URL),
+  // Startseite nutzt `default`, alle Unterseiten das Template.
+  title: {
+    default: `${SITE_NAME} – The World's Most Beautiful Driving Routes`,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  // Bewusst KEIN canonical / og:url hier: beides würde an alle Unterseiten
+  // vererbt (auch an /routedetail/…, die erst mit Block 2 aus Issue #34 eigene
+  // Metadaten bekommen) und sie alle als Duplikat der Startseite markieren.
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    title: `${SITE_NAME} – The World's Most Beautiful Driving Routes`,
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} – The World's Most Beautiful Driving Routes`,
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
 };
 
 export default function RootLayout({

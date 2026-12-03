@@ -1,4 +1,13 @@
 import LegalLayout from "../LegalLayout";
+import { pageMetadata } from "../../../lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Nutzungsbedingungen",
+  description:
+    "Nutzungsbedingungen von Scenic Routes – Regeln für die Nutzung der Website und deines Kontos.",
+  path: "/legal/terms",
+  locale: "de_DE",
+});
 
 export default function TermsOfUsePage() {
   return (
