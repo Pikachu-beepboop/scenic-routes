@@ -98,6 +98,19 @@ liegt trotzdem **nicht** unter `/trip/[id]`, sondern unter `/trip?id=<uuid>`:
 Jeder neue `<Link href={"/routedetail/…"}>` bekommt `prefetch={false}`. Sonst
 kommen die Konsolen-404er zurueck.
 
-Sollte die Detailseite spaeter serverseitig gerendert werden (echte
-Server-Component mit Datenladen zur Build- oder Request-Zeit), kann diese Regel
-wieder entfallen.
+## Nachtrag: Detailseite wird serverseitig gerendert (Issue #34)
+
+Seit Issue #34 (Block 2) ist `app/routedetail/[id]/page.tsx` eine
+Server-Komponente: Sie laedt die Route pro Request aus Supabase
+(`lib/routeSeo.ts`), setzt Titel/Beschreibung/Canonical per
+`generateMetadata()`, rendert JSON-LD und uebergibt die Daten an
+`RouteDetailClient.tsx` (der bisherige Client-Code). Unbekannte IDs liefern
+`notFound()` (404).
+
+Die Abschnitte oben ("laedt alle Inhalte erst im Browser") beschreiben den
+Stand davor. **An der `prefetch={false}`-Regel aendert sich nichts:** Die Seite
+laeuft weiterhin in der Edge-Runtime, ohne `generateStaticParams()`, und wird
+pro Request gerendert. Es gibt also nach wie vor kein vorgerendertes
+Prefetch-Artefakt, ein Hintergrund-Prefetch wuerde auf Cloudflare Pages
+weiterhin im 404 landen. Die Regel faellt erst weg, wenn die Detailseiten
+vorgerendert werden (z. B. `generateStaticParams()` ueber alle Routen-IDs).
