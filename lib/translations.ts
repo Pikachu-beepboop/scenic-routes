@@ -545,6 +545,17 @@ export const translations = {
   // Erfolgsmeldungen
   "login.success.welcomeBack": { en: "Welcome back!", de: "Willkommen zurück!", ru: "С возвращением!" },
   "login.error.emailInUse":    { en: "This email is already in use. Please sign in instead.", de: "Diese E-Mail-Adresse wird bereits verwendet. Bitte melde dich stattdessen an.", ru: "Этот email уже используется. Пожалуйста, войди в систему." },
+  // NEU: Pflichtfelder und verständliche Fehlermeldungen (statt Supabase-Originaltext)
+  "login.error.nameRequired":     { en: "Please enter your name.",                 de: "Bitte gib deinen Namen ein.",                    ru: "Пожалуйста, введи своё имя." },
+  "login.error.emailRequired":    { en: "Please enter your email address.",        de: "Bitte gib deine E-Mail-Adresse ein.",            ru: "Пожалуйста, введи адрес электронной почты." },
+  "login.error.emailInvalid":     { en: "This email address doesn't look right.",  de: "Diese E-Mail-Adresse sieht nicht richtig aus.",  ru: "Похоже, адрес электронной почты указан неверно." },
+  "login.error.passwordRequired": { en: "Please enter a password.",                de: "Bitte gib ein Passwort ein.",                    ru: "Пожалуйста, введи пароль." },
+  "login.error.passwordTooShort": { en: "Your password needs at least 6 characters.", de: "Dein Passwort braucht mindestens 6 Zeichen.", ru: "Пароль должен содержать не менее 6 символов." },
+  "login.error.invalidCredentials": { en: "Email or password is incorrect.",       de: "E-Mail-Adresse oder Passwort ist falsch.",       ru: "Неверный email или пароль." },
+  "login.error.emailNotConfirmed": { en: "Please confirm your email first. We sent you a link.", de: "Bitte bestätige zuerst deine E-Mail-Adresse. Wir haben dir einen Link geschickt.", ru: "Сначала подтверди email — мы отправили тебе ссылку." },
+  "login.error.rateLimited":      { en: "Too many attempts. Please wait a moment and try again.", de: "Zu viele Versuche. Bitte warte kurz und versuch es erneut.", ru: "Слишком много попыток. Подожди немного и попробуй снова." },
+  "login.error.generic":          { en: "Something went wrong. Please try again.", de: "Da ist etwas schiefgelaufen. Bitte versuch es erneut.", ru: "Что-то пошло не так. Попробуй ещё раз." },
+  "login.passwordHint":           { en: "At least 6 characters",                   de: "Mindestens 6 Zeichen",                           ru: "Не менее 6 символов" },
 
   // Bestätigungs-/Reset-Screen nach Registrierung
   "login.confirm.checkEmailTitle":   { en: "Check your email",       de: "Überprüfe deine E-Mails", ru: "Проверь свою почту" },
@@ -561,7 +572,8 @@ export const translations = {
   "login.terms.privacyLink": { en: "Privacy Policy",               de: "Datenschutzerklärung",                ru: "Политикой конфиденциальности" },
   "login.terms.after":       { en: ".",                            de: " zur Kenntnis genommen.",             ru: "." },
   "login.terms.required":    { en: "Please accept the Terms of Use to create an account.", de: "Bitte akzeptiere die Nutzungsbedingungen, um ein Konto zu erstellen.", ru: "Пожалуйста, прими Условия использования, чтобы создать аккаунт." },
-  "login.terms.googleBefore": { en: "New here? By continuing with Google you accept the ", de: "Neu hier? Mit der Anmeldung über Google akzeptierst du die ", ru: "Впервые здесь? Продолжая через Google, ты принимаешь " },
+  // GEÄNDERT: ohne "Neu hier?" – der Hinweis steht jetzt bei Anmelden und Registrieren unter dem Google-Button
+  "login.terms.googleBefore": { en: "By continuing with Google you accept the ", de: "Mit der Anmeldung über Google akzeptierst du die ", ru: "Продолжая через Google, ты принимаешь " },
   "login.terms.googleMiddle": { en: " and acknowledge the ",       de: " und nimmst die ",                    ru: " и подтверждаешь, что ознакомился(-ась) с " },
   "login.terms.googleAfter":  { en: ".",                           de: " zur Kenntnis.",                      ru: "." },
 

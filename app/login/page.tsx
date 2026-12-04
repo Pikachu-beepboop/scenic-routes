@@ -12,6 +12,12 @@ import { useLanguage } from "@/app/LanguageContext";
 
 // GEÄNDERT: Admin-Status kommt jetzt aus der Datenbank (lib/useIsAdmin.ts) statt aus NEXT_PUBLIC_ADMIN_EMAILS.
 
+// NEU: Pflichtfelder prüfen, bevor etwas an Supabase geht
+type Field = "name" | "email" | "password" | "terms";
+type FieldErrors = Partial<Record<Field, string>>;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MIN_PASSWORD = 6;
+
 function LoginPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -31,6 +37,8 @@ function LoginPageInner() {
   const [googleLoading, setGoogleLoading] = useState(false);
   // NEU: Zustimmung zu den Nutzungsbedingungen (nur im Registrieren-Modus nötig)
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  // NEU: Fehlermeldungen direkt am jeweiligen Feld (statt einer unverständlichen Supabase-Meldung)
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const redirectPath = useMemo(() => {
     const rawRedirect = searchParams.get("redirect");
@@ -90,12 +98,11 @@ function LoginPageInner() {
   // Der App-Name/Support-E-Mail im Google-Fenster kommen weiterhin aus dem
   // OAuth-Zustimmungsbildschirm in der Google Cloud Console.
   async function handleGoogleLogin() {
-    // NEU: Wer sich neu registriert, muss vorher die Nutzungsbedingungen akzeptieren
-    if (mode === "register" && !acceptedTerms) {
-      setError(t("login.terms.required"));
-      return;
-    }
+    // GEÄNDERT: Google braucht kein Häkchen mehr. Der Hinweis direkt unter dem
+    // Google-Button sagt, dass man mit dem Klick den Nutzungsbedingungen zustimmt.
+    // Das Häkchen gilt nur noch für die Registrierung mit E-Mail und Passwort.
     setError("");
+    setFieldErrors({});
     setGoogleLoading(true);
 
     const { error } = await supabase.auth.signInWithOAuth({
@@ -134,6 +141,7 @@ function LoginPageInner() {
     setIsRegistered(false);
     setIsResetSent(false);
     setAcceptedTerms(false); // NEU
+    setFieldErrors({}); // NEU
   }
 
   function switchMode(m: "login" | "register" | "reset") {
@@ -141,17 +149,63 @@ function LoginPageInner() {
     setMode(m);
   }
 
+  // NEU: prüft die Pflichtfelder und markiert die fehlenden direkt am Feld.
+  // Gibt true zurück, wenn alles ausgefüllt ist.
+  function validate(forMode: "login" | "register"): boolean {
+    const next: FieldErrors = {};
+    if (forMode === "register" && name.trim().length < 2) next.name = t("login.error.nameRequired");
+    if (!email.trim()) next.email = t("login.error.emailRequired");
+    else if (!EMAIL_PATTERN.test(email.trim())) next.email = t("login.error.emailInvalid");
+    if (!password) next.password = t("login.error.passwordRequired");
+    else if (forMode === "register" && password.length < MIN_PASSWORD) next.password = t("login.error.passwordTooShort");
+    if (forMode === "register" && !acceptedTerms) next.terms = t("login.terms.required");
+    setFieldErrors(next);
+    const first = (["name", "email", "password", "terms"] as Field[]).find((f) => next[f]);
+    if (first) {
+      setError("");
+      // Zum ersten fehlenden Feld springen
+      requestAnimationFrame(() => {
+        const el = document.querySelector<HTMLElement>(`[data-field="${first}"]`);
+        el?.focus();
+      });
+      return false;
+    }
+    return true;
+  }
+
+  // NEU: Feld beim Tippen wieder "grün" machen
+  function clearFieldError(field: Field) {
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  }
+
+  // NEU: Englische Supabase-Meldungen in verständliche Texte übersetzen
+  function friendlyAuthError(message: string): string {
+    const m = message.toLowerCase();
+    if (m.includes("invalid login credentials")) return t("login.error.invalidCredentials");
+    if (m.includes("email not confirmed")) return t("login.error.emailNotConfirmed");
+    if (m.includes("already registered")) return t("login.error.emailInUse");
+    if (m.includes("password should be")) return t("login.error.passwordTooShort");
+    if (m.includes("rate limit") || m.includes("too many")) return t("login.error.rateLimited");
+    if (m.includes("anonymous") || m.includes("missing email")) return t("login.error.emailRequired");
+    if (m.includes("invalid") && m.includes("email")) return t("login.error.emailInvalid");
+    return t("login.error.generic");
+  }
+
   async function handleLogin() {
+    // NEU: Pflichtfelder prüfen
+    if (!validate("login")) return;
+
     setLoading(true);
     setError("");
 
     const { error } = await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim(),
       password,
     });
 
     if (error) {
-      setError(error.message);
+      // GEÄNDERT: verständliche Meldung statt Supabase-Originaltext
+      setError(friendlyAuthError(error.message));
     } else {
       setSuccess(t("login.success.welcomeBack"));
       // GEÄNDERT: Ziel /admin nur für Admins – alle anderen landen auf der Startseite
@@ -168,21 +222,19 @@ function LoginPageInner() {
   }
 
   async function handleRegister() {
-    // NEU: ohne Zustimmung keine Registrierung
-    if (!acceptedTerms) {
-      setError(t("login.terms.required"));
-      return;
-    }
+    // GEÄNDERT: alle Pflichtfelder prüfen (Name, E-Mail, Passwort, Nutzungsbedingungen).
+    // Vorher ging ein leeres Formular an Supabase und kam als "Anonymous sign-ins are disabled" zurück.
+    if (!validate("register")) return;
 
     setLoading(true);
     setError("");
 
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: email.trim(),
       password,
       options: {
         data: {
-          full_name: name,
+          full_name: name.trim(),
           // NEU: Nachweis, wann welcher Fassung der Nutzungsbedingungen zugestimmt wurde
           terms_version: TERMS_VERSION,
           terms_accepted_at: new Date().toISOString(),
@@ -191,7 +243,8 @@ function LoginPageInner() {
     });
 
         if (error) {
-      setError(error.message);
+      // GEÄNDERT: verständliche Meldung statt Supabase-Originaltext
+      setError(friendlyAuthError(error.message));
     } else if (data.user?.identities?.length === 0) {
       setError(t("login.error.emailInUse"));
     } else {
@@ -218,7 +271,7 @@ function LoginPageInner() {
     });
 
         if (error) {
-      setError(error.message);
+      setError(friendlyAuthError(error.message));
     } else {
       setIsResetSent(true);
     }
@@ -326,6 +379,15 @@ function LoginPageInner() {
         .lp-terms a, .lp-terms-hint a { color:var(--gold); text-decoration:underline; text-underline-offset:2px; }
         .lp-terms-hint { margin:14px 0 0; font-size:11px; line-height:1.55; color:var(--dim); text-align:center; }
         .lp-success { font-size:12px; color:#86c9a0; margin-bottom:12px; line-height:1.5; }
+        /* NEU: fehlende Pflichtfelder rot markieren + Meldung direkt darunter */
+        .lp-input.is-invalid { border-color:rgba(224,128,128,0.75); background:rgba(224,128,128,0.06); }
+        .lp-input.is-invalid:focus { border-color:#e08080; box-shadow:0 0 0 3px rgba(224,128,128,0.15); }
+        .lp-field-error { margin:-6px 0 12px 4px; font-size:11.5px; line-height:1.45; color:#e08080; text-align:left; }
+        .lp-field-hint { margin:-6px 0 12px 4px; font-size:11px; line-height:1.45; color:var(--dim); text-align:left; }
+        .lp-terms.is-invalid { color:#e8a0a0; }
+        .lp-terms.is-invalid input { outline:2px solid rgba(224,128,128,0.75); outline-offset:1px; border-radius:3px; }
+        .lp-terms + .lp-field-error { margin-top:-10px; margin-left:26px; }
+        .lp-terms-hint.under-google { margin:-10px 0 20px; }
 
         /* SUBMIT BTN */
         .lp-submit { width:100%; padding:15px 24px; background:transparent; border:1px solid var(--gold); border-radius:999px; color:var(--gold); font-size:9px; font-weight:800; letter-spacing:0.24em; text-transform:uppercase; cursor:pointer; transition:all .25s; margin-top:4px; }
@@ -603,38 +665,68 @@ function LoginPageInner() {
                         {googleLoading ? t("login.google.loading") : t("login.google.continue")}
                       </button>
 
+                      {/* GEÄNDERT: Hinweis direkt unter dem Google-Button (Anmelden und Registrieren).
+                          Wer mit Google fortfährt, stimmt damit zu – ein Häkchen ist dafür nicht nötig. */}
+                      <p className="lp-terms-hint under-google">
+                        {t("login.terms.googleBefore")}
+                        <Link href="/legal/terms" target="_blank">{t("login.terms.termsLink")}</Link>
+                        {t("login.terms.googleMiddle")}
+                        <Link href="/legal/privacy" target="_blank">{t("login.terms.privacyLink")}</Link>
+                        {t("login.terms.googleAfter")}
+                      </p>
+
                       <div className="lp-divider">
                         <span>{t("login.divider.or")}</span>
                       </div>
 
+                      {/* GEÄNDERT: Pflichtfelder werden beim Absenden geprüft, fehlende rot markiert
+                          und die Meldung steht direkt unter dem Feld */}
                       {mode === "register" && (
-                        <input
-                          className="lp-input"
-                          type="text"
-                          placeholder={t("login.placeholder.fullName")}
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          onKeyDown={handleKeyDown}
-                        />
+                        <>
+                          <input
+                            className={`lp-input ${fieldErrors.name ? "is-invalid" : ""}`}
+                            type="text"
+                            data-field="name"
+                            autoComplete="name"
+                            placeholder={t("login.placeholder.fullName")}
+                            aria-invalid={!!fieldErrors.name}
+                            value={name}
+                            onChange={(e) => { setName(e.target.value); clearFieldError("name"); }}
+                            onKeyDown={handleKeyDown}
+                          />
+                          {fieldErrors.name && <p className="lp-field-error" role="alert">{fieldErrors.name}</p>}
+                        </>
                       )}
 
                       <input
-                        className="lp-input"
+                        className={`lp-input ${fieldErrors.email ? "is-invalid" : ""}`}
                         type="email"
+                        data-field="email"
+                        autoComplete="email"
                         placeholder={t("login.placeholder.email")}
+                        aria-invalid={!!fieldErrors.email}
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => { setEmail(e.target.value); clearFieldError("email"); }}
                         onKeyDown={handleKeyDown}
                       />
+                      {fieldErrors.email && <p className="lp-field-error" role="alert">{fieldErrors.email}</p>}
 
                       <input
-                        className="lp-input"
+                        className={`lp-input ${fieldErrors.password ? "is-invalid" : ""}`}
                         type="password"
+                        data-field="password"
+                        autoComplete={mode === "register" ? "new-password" : "current-password"}
                         placeholder={t("login.placeholder.password")}
+                        aria-invalid={!!fieldErrors.password}
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => { setPassword(e.target.value); clearFieldError("password"); }}
                         onKeyDown={handleKeyDown}
                       />
+                      {fieldErrors.password ? (
+                        <p className="lp-field-error" role="alert">{fieldErrors.password}</p>
+                      ) : (
+                        mode === "register" && <p className="lp-field-hint">{t("login.passwordHint")}</p>
+                      )}
 
                       {mode === "login" && (
                         <button
@@ -648,13 +740,15 @@ function LoginPageInner() {
 
                       {/* NEU: Zustimmung zu den Nutzungsbedingungen (gilt auch für "Mit Google fortfahren") */}
                       {mode === "register" && (
-                        <label className="lp-terms">
+                        <label className={`lp-terms ${fieldErrors.terms ? "is-invalid" : ""}`}>
                           <input
                             type="checkbox"
+                            data-field="terms"
                             checked={acceptedTerms}
+                            aria-invalid={!!fieldErrors.terms}
                             onChange={(e) => {
                               setAcceptedTerms(e.target.checked);
-                              if (e.target.checked) setError("");
+                              if (e.target.checked) { setError(""); clearFieldError("terms"); }
                             }}
                           />
                           <span>
@@ -666,6 +760,9 @@ function LoginPageInner() {
                           </span>
                         </label>
                       )}
+                      {mode === "register" && fieldErrors.terms && (
+                        <p className="lp-field-error" role="alert">{fieldErrors.terms}</p>
+                      )}
 
                       {error && <p className="lp-error">{error}</p>}
                       {success && <p className="lp-success">{success}</p>}
@@ -673,7 +770,8 @@ function LoginPageInner() {
                       <button
                         className="lp-submit"
                         type="button"
-                        disabled={loading || (mode === "register" && !acceptedTerms)}
+                        // GEÄNDERT: nicht mehr ausgegraut ohne Häkchen – beim Klick wird angezeigt, was fehlt
+                        disabled={loading}
                         onClick={mode === "login" ? handleLogin : handleRegister}
                       >
                         {loading
@@ -682,17 +780,6 @@ function LoginPageInner() {
                           ? t("login.submit.signIn")
                           : t("login.submit.createAccount")}
                       </button>
-
-                      {/* NEU: Hinweis für neue Google-Nutzer im Anmelde-Modus (Google legt das Konto beim ersten Login an) */}
-                      {mode === "login" && (
-                        <p className="lp-terms-hint">
-                          {t("login.terms.googleBefore")}
-                          <Link href="/legal/terms" target="_blank">{t("login.terms.termsLink")}</Link>
-                          {t("login.terms.googleMiddle")}
-                          <Link href="/legal/privacy" target="_blank">{t("login.terms.privacyLink")}</Link>
-                          {t("login.terms.googleAfter")}
-                        </p>
-                      )}
 
                       <div className="lp-switch">
                         {mode === "login" ? (
