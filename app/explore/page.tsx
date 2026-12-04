@@ -638,13 +638,19 @@ function ExplorePageInner() {
   }, [query, routes, countryCounts, lang, popRoom]);
   const suggestionCount = suggestions.routes.length + suggestions.regions.length;
 
-  // Titelbilder: euer bisheriges Waldbild plus die bestbewerteten Routen mit Foto
+  // Titelbilder: euer bisheriges Waldbild plus Routen mit Foto
+  // GEÄNDERT: Die Routen kommen jetzt aus dem Admin-Tab "Explore Hero" (Spalten hero_slide + hero_order).
+  // Ist dort keine Route ausgewählt, gilt wie bisher: die 4 bestbewerteten Routen mit Foto.
   const slides = useMemo(() => {
-    const withImage = [...routes]
-      .filter((r) => typeof r.image_url === "string" && r.image_url)
-      .sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0))
-      .slice(0, 4);
-    return [{ src: "/forest.jpg", route: null as Route | null }, ...withImage.map((r) => ({ src: r.image_url as string, route: r }))];
+    const withImage = routes.filter((r) => typeof r.image_url === "string" && r.image_url);
+    const chosen = withImage
+      .filter((r) => r.hero_slide === true)
+      .sort((a, b) => (Number(a.hero_order) || 0) - (Number(b.hero_order) || 0));
+    const picked = chosen.length > 0
+      ? chosen
+      // GEÄNDERT: Bewertung steht in scenic_score (eine Spalte 'rating' gibt es nicht)
+      : [...withImage].sort((a, b) => (Number(b.scenic_score) || 0) - (Number(a.scenic_score) || 0)).slice(0, 4);
+    return [{ src: "/forest.jpg", route: null as Route | null }, ...picked.map((r) => ({ src: r.image_url as string, route: r }))];
   }, [routes]);
 
   useEffect(() => {

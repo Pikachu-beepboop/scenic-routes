@@ -9,6 +9,8 @@ import { signOutSafe } from '../../lib/useAuth';
 import { checkIsAdmin } from '../../lib/useIsAdmin';
 // NEU: Nachrichten aus dem Kontaktformular
 import ContactMessagesTab, { useNewMessageCount } from './ContactMessagesTab';
+// NEU: Tab für die Hintergrundbilder der Explore-Seite
+import ExploreHeroTab from './ExploreHeroTab';
 import * as XLSX from 'xlsx';
 
 // ---------- Auth ----------
@@ -210,8 +212,8 @@ type ProfileRow = {
   updated_at: string | null;
 };
 
-// GEÄNDERT: neuer Tab 'messages' (Kontaktformular)
-type Tab = 'import' | 'routes' | 'featured' | 'users' | 'stats' | 'messages';
+// GEÄNDERT: neuer Tab 'messages' (Kontaktformular) und 'hero' (Explore-Hintergrundbilder)
+type Tab = 'import' | 'routes' | 'featured' | 'hero' | 'users' | 'stats' | 'messages';
 
 export default function AdminPage() {
   const router = useRouter();
@@ -973,6 +975,8 @@ export default function AdminPage() {
     { key: 'import', label: 'Import' },
     { key: 'routes', label: 'Routes' },
     { key: 'featured', label: 'Featured' },
+    // NEU: Hintergrundbilder der Explore-Seite
+    { key: 'hero', label: 'Explore Hero' },
     { key: 'users', label: 'Users' },
     { key: 'stats', label: 'Stats' },
     // NEU: Kontaktformular – Zahl = offene Nachrichten
@@ -1542,6 +1546,9 @@ export default function AdminPage() {
           )}
         </main>
       )}
+
+      {/* NEU: Hintergrundbilder der Explore-Seite */}
+      {activeTab === 'hero' && <ExploreHeroTab />}
 
       {/* ============ USERS TAB ============ */}
       {/* NEU: Nachrichten aus dem Kontaktformular */}
