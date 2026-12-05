@@ -9,7 +9,7 @@ import {
 import { useLanguage } from "../../LanguageContext";
 import type { SubTabId } from "../types";
 import { isTabHidden, HIDE_UNFINISHED_PREFERENCES, HIDE_TUTORIALS_ROW } from "../betaConfig";
-import type { TranslationKey } from "@/lib/translations";
+import type { TranslationKey } from "@/lib/i18n";
 
 // NEU (Variante B): Seitenleiste wie eine Einstellungs-App — oben die eigene Person,
 // darunter eine Suche und drei klare Gruppen (Konto · Einstellungen · Hilfe) mit

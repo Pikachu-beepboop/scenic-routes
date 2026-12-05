@@ -18,7 +18,7 @@ import {
 
 import "./profile.css";
 import type { Stamp, SubTabId } from "./types";
-import type { TranslationKey } from "@/lib/translations";
+import type { TranslationKey } from "@/lib/i18n";
 
 import MobileNavDrawer from "./components/MobileNavDrawer";
 import SettingsNav from "./components/SettingsNav";
@@ -37,7 +37,7 @@ import SupportTab from "./components/tabs/SupportTab";
 import AboutTab from "./components/tabs/AboutTab";
 
 // Titel/Untertitel kommen jetzt als Übersetzungs-Keys (aus der bestehenden
-// profile.subtab.*-Namensgruppe in lib/translations.ts) statt fest codiertem
+// profile.subtab.*-Namensgruppe in lib/i18n) statt fest codiertem
 // Englisch — die tatsächlichen Strings werden im Component per t(key) aufgelöst,
 // damit SUBTAB_META modulweit (außerhalb des LanguageContext) definiert bleiben kann.
 const SUBTAB_META: Record<string, { titleKey: TranslationKey; subtitleKey: TranslationKey; icon: ReactNode }> = {

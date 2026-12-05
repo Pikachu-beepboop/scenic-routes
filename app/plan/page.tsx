@@ -28,7 +28,7 @@ import { formatDistance } from "@/lib/formatDistance";
 import { supabasePublic, safeQuery, getSessionSafe } from "../../lib/supabase";
 import { routeHref } from "../../lib/routeHref";
 import { useAuth } from "../../lib/useAuth";
-import type { TranslationKey } from "@/lib/translations";
+import type { TranslationKey } from "@/lib/i18n";
 import {
   hasUsableCoordinates,
   selectDetourCandidates,
@@ -104,7 +104,7 @@ type TargetTrip = {
   stopIdsByRoute: Record<string, string[]>;
 };
 
-// Texte für die neuen Planner-Funktionen. Lokal statt in lib/translations,
+// Texte für die neuen Planner-Funktionen. Lokal statt in lib/i18n,
 // gleiches Muster wie GoogleMapsGate — kann später in die zentrale
 // Übersetzungsdatei wandern.
 const TRIP_TEXT = {

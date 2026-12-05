@@ -10,7 +10,7 @@ import { HIDE_TUTORIALS_ROW } from "../../betaConfig";
  * ─── EDIT ME LATER ───────────────────────────────────────────
  * Ersetze die E-Mail-Adressen unten durch deine echten Angaben.
  * Die FAQ-Fragen/Antworten sowie die Einleitungstexte für
- * Contact Us / Send Feedback liegen jetzt in translations.ts
+ * Contact Us / Send Feedback liegen jetzt in lib/i18n
  * unter den Keys "profile.support.faq.q1"…"q4" / "a1"…"a4" und
  * "profile.support.contact.intro" / "profile.support.feedback.intro" —
  * dort auf Deutsch anpassen, Englisch/Russisch entsprechend mit

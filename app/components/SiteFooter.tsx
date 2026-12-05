@@ -18,7 +18,7 @@ import { ArrowRight, Globe } from "lucide-react";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { useLanguage } from "../LanguageContext";
 import { useAuth } from "../../lib/useAuth";
-import type { TranslationKey } from "@/lib/translations";
+import type { TranslationKey } from "@/lib/i18n";
 
 type FooterLink = {
   key: TranslationKey;

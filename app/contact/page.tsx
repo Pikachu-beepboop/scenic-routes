@@ -20,7 +20,7 @@ import LegalLayout from "../legal/LegalLayout";
 import { useLanguage } from "../LanguageContext";
 import { useAuth } from "../../lib/useAuth";
 import { supabase } from "../../lib/supabase";
-import type { TranslationKey } from "@/lib/translations";
+import type { TranslationKey } from "@/lib/i18n";
 
 const CONTACT_EMAIL = "contact@explorescenicroutes.com";
 const MIN_FILL_MS = 3000;
