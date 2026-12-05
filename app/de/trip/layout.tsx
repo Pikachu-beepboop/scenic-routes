@@ -1,1 +1,4 @@
-export { default, metadata } from "../../_pages/trip/layout";
+import { metadataFor } from "../../_pages/trip/layout";
+
+export { default } from "../../_pages/trip/layout";
+export const metadata = metadataFor("de");

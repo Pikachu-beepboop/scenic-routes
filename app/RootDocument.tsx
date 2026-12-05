@@ -6,8 +6,8 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { UnitProvider } from "./UnitContext";
 import { LanguageProvider } from "./LanguageContext";
 import CookieBanner from "./components/CookieBanner";
-import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../lib/seo";
-import type { Language } from "../lib/i18n";
+import { OG_LOCALES, SITE_NAME, SITE_URL, defaultOgImage } from "../lib/seo";
+import { translate, type Language } from "../lib/i18n";
 
 // Gemeinsames HTML-Gerüst aller Root-Layouts (Issue #40):
 //   app/de/layout.tsx, app/en/layout.tsx, app/ru/layout.tsx – je eine Sprache
@@ -24,33 +24,46 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const rootMetadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  // Startseite nutzt `default`, alle Unterseiten das Template.
-  title: {
-    default: `${SITE_NAME} – The World's Most Beautiful Driving Routes`,
-    template: `%s | ${SITE_NAME}`,
-  },
-  description: SITE_DESCRIPTION,
-  applicationName: SITE_NAME,
-  // Bewusst KEIN canonical / og:url hier: beides würde an alle Unterseiten
-  // vererbt (auch an /routes/… (früher /routedetail/…), die erst mit Block 2 aus Issue #34 eigene
-  // Metadaten bekommen) und sie alle als Duplikat der Startseite markieren.
-  openGraph: {
-    type: "website",
-    siteName: SITE_NAME,
-    locale: "en_US",
-    title: `${SITE_NAME} – The World's Most Beautiful Driving Routes`,
-    description: SITE_DESCRIPTION,
-    images: [DEFAULT_OG_IMAGE],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${SITE_NAME} – The World's Most Beautiful Driving Routes`,
-    description: SITE_DESCRIPTION,
-    images: [DEFAULT_OG_IMAGE],
-  },
-};
+/**
+ * Metadaten des Root-Layouts pro Sprache (app/<lang>/layout.tsx). Titel und
+ * Beschreibung kommen aus lib/i18n ("seo.home.*"). Die Seiten setzen darüber
+ * eigene Titel, Canonical und hreflang (lib/seo.ts → pageMetadata).
+ */
+export function rootMetadataFor(lang: Language): Metadata {
+  const title = translate(lang, "seo.home.title");
+  const description = translate(lang, "seo.home.description");
+  const image = defaultOgImage(lang);
+  return {
+    metadataBase: new URL(SITE_URL),
+    // Startseite nutzt `default`, alle Unterseiten das Template.
+    title: {
+      default: title,
+      template: `%s | ${SITE_NAME}`,
+    },
+    description,
+    applicationName: SITE_NAME,
+    // Bewusst KEIN canonical / og:url / hreflang hier: beides würde an alle
+    // Unterseiten vererbt und sie als Duplikat der Startseite markieren.
+    // Jede Seite setzt das selbst (pageMetadata in lib/seo.ts).
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      locale: OG_LOCALES[lang],
+      title,
+      description,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
+  };
+}
+
+/** Englische Fassung (Admin, Fallbacks). */
+export const rootMetadata: Metadata = rootMetadataFor("en");
 
 export default function RootDocument({
   lang,

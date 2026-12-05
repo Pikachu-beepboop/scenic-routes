@@ -24,6 +24,9 @@ anlegen und den Wrapper in allen drei Sprachordnern ergänzen. Kein
 `@/lib/i18n/navigation` statt aus `next/link` / `next/navigation` importieren –
 die setzen bzw. entfernen den Präfix. Server-Code / Supabase-Redirects:
 `localePath(lang, path)` aus `lib/i18n`.
+Metadaten (Titel, Beschreibung, Canonical, hreflang) pro Sprache über
+`pageMetadata({ lang, path, … })` aus `lib/seo.ts`, Texte unter `seo.*` in
+`lib/i18n`. Rechtstexte nur Deutsch: Canonical `/de/legal/…`, kein hreflang.
 Nicht auf `proxy.ts` umstellen
 (Node-Runtime, laeuft nicht auf Cloudflare Pages). Details in [ROUTING.md](ROUTING.md).
 

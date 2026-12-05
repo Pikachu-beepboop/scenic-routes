@@ -1,12 +1,9 @@
 import type { ReactNode } from "react";
-import { pageMetadata } from "../../../lib/seo";
+import { seoPageMetadata } from "../../../lib/seo";
 
-export const metadata = pageMetadata({
-  title: "Contact",
-  description:
-    "Get in touch with the Scenic Routes team – questions, feedback, route suggestions or press enquiries.",
-  path: "/contact",
-});
+// Metadaten pro Sprache (Texte: "seo.contact.*" in lib/i18n). Die Wrapper in
+// app/<lang>/contact/layout.tsx rufen metadataFor("<lang>") auf.
+export const metadataFor = seoPageMetadata("contact", "/contact");
 
 export default function ContactLayout({ children }: { children: ReactNode }) {
   return children;

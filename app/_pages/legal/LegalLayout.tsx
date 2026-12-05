@@ -43,10 +43,11 @@ export default function LegalLayout({
           <ChevronLeft size={16} strokeWidth={2} /> Back
         </button>
 
-        <h1 className="lp-title">{title}</h1>
+        {/* Rechtstexte gibt es nur auf Deutsch – auch unter /en und /ru (Issue #40) */}
+        <h1 className="lp-title" lang="de">{title}</h1>
         {updated && <p className="lp-updated">Last updated: {updated}</p>}
 
-        <div className="lp-body">{children}</div>
+        <div className="lp-body" lang="de">{children}</div>
       </div>
     </div>
     {/* NEU: gemeinsamer Footer */}

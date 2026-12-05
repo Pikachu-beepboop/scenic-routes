@@ -1,12 +1,9 @@
 import type { ReactNode } from "react";
-import { pageMetadata } from "../../../lib/seo";
+import { seoPageMetadata } from "../../../lib/seo";
 
-export const metadata = pageMetadata({
-  title: "Support",
-  description:
-    "Help and answers around Scenic Routes – your account, saved routes and trip planning.",
-  path: "/support",
-});
+// Metadaten pro Sprache (Texte: "seo.support.*" in lib/i18n). Die Wrapper in
+// app/<lang>/support/layout.tsx rufen metadataFor("<lang>") auf.
+export const metadataFor = seoPageMetadata("support", "/support");
 
 export default function SupportLayout({ children }: { children: ReactNode }) {
   return children;

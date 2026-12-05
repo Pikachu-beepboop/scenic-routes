@@ -35,6 +35,33 @@ const SCRIPT_ID = "scenic-routes-google-maps";
 
 let loaderPromise: Promise<any> | null = null;
 
+/**
+ * Sprache der Karte (Beschriftungen, Autocomplete, Wegbeschreibung) = Sprache
+ * der Adresse (Issue #40). Das Root-Layout setzt <html lang="de|en|ru"> aus
+ * /de, /en, /ru; ein Sprachwechsel lädt die Seite neu, das Skript wird also
+ * pro Sprache frisch geladen.
+ */
+function mapsLanguageParam(): string {
+  const lang = document.documentElement.lang;
+  return ["de", "en", "ru"].includes(lang) ? `&language=${lang}` : "";
+}
+
+/**
+ * Eingebettete Google-Maps-Karte (iframe, Adresse aus routes.google_maps) in
+ * der Sprache der Seite: setzt bzw. ersetzt den Parameter hl. Andere Adressen
+ * bleiben unverändert.
+ */
+export function localizeMapsEmbedUrl(src: string, lang: string): string {
+  try {
+    const url = new URL(src);
+    if (!/(^|\.)google\.[a-z.]+$/i.test(url.hostname) || !url.pathname.startsWith("/maps")) return src;
+    url.searchParams.set("hl", lang);
+    return url.toString();
+  } catch {
+    return src;
+  }
+}
+
 /** true, wenn überhaupt ein Browser-Key konfiguriert ist. */
 export function hasGoogleMapsKey(): boolean {
   return GOOGLE_MAPS_BROWSER_KEY.length > 0;
@@ -74,6 +101,7 @@ export function loadGoogleMaps(): Promise<any> {
       "https://maps.googleapis.com/maps/api/js" +
       `?key=${encodeURIComponent(GOOGLE_MAPS_BROWSER_KEY)}` +
       "&libraries=places,geometry" +
+      mapsLanguageParam() +
       "&loading=async" +
       `&callback=${CALLBACK_NAME}`;
     script.onerror = () => {

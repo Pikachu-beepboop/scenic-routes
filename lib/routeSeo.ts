@@ -1,13 +1,15 @@
 import { cache } from "react";
 import { supabasePublic, withTimeout } from "./supabase";
-import { SITE_NAME, SITE_URL } from "./seo";
+import { SITE_NAME, SITE_URL, absoluteSiteUrl } from "./seo";
 import { isUuid, routeHref } from "./routeHref";
+import { translate, type Language } from "./i18n";
 
 // Serverseitige Helfer für /routes/[slug] (Issue #34, Block 2 + 6; Issue #37):
 // Route laden, Metadaten-Texte bauen, JSON-LD erzeugen.
 //
-// Sprache: serverseitig wird – wie im LanguageContext (Default "en") – Englisch
-// gerendert. Deshalb kommen Titel und Beschreibung hier aus den *_en-Spalten.
+// Sprache (Issue #40): die Sprache der Adresse (/de, /en, /ru). Texte kommen –
+// wie in RouteDetailClient (localizedRouteText) – aus der Spalte <feld>_<lang>,
+// Fallback Englisch, dann Deutsch, dann die alte Spalte ohne Endung.
 
 export type RouteRow = Record<string, unknown> & { id: string };
 
@@ -56,9 +58,10 @@ function clean(value: unknown): string {
   return trimmed.toUpperCase() === "NULL" ? "" : trimmed;
 }
 
-/** Erster gepflegter Wert, englisch bevorzugt (wie localizedRouteText mit lang "en"). */
-function englishText(route: RouteRow, field: string): string {
+/** Erster gepflegter Wert: Sprache der Seite, dann Englisch, Deutsch, alte Spalte (wie localizedRouteText). */
+function localizedText(route: RouteRow, field: string, lang: Language): string {
   return (
+    clean(route[`${field}_${lang}`]) ||
     clean(route[`${field}_en`]) ||
     clean(route[`${field}_de`]) ||
     clean(route[field])
@@ -74,8 +77,8 @@ export function truncateText(text: string, max = 155): string {
   return `${(atWord.length > max * 0.6 ? atWord : cut).replace(/[\s,;:.–-]+$/, "")}…`;
 }
 
-export function routeName(route: RouteRow): string {
-  return englishText(route, "title");
+export function routeName(route: RouteRow, lang: Language): string {
+  return localizedText(route, "title", lang);
 }
 
 export function routeCountry(route: RouteRow): string {
@@ -83,8 +86,8 @@ export function routeCountry(route: RouteRow): string {
 }
 
 /** "Großglockner High Alpine Road, Austria" – das Title-Template ergänzt " | Scenic Routes". */
-export function routePageTitle(route: RouteRow): string {
-  const name = routeName(route);
+export function routePageTitle(route: RouteRow, lang: Language): string {
+  const name = routeName(route, lang);
   const country = routeCountry(route);
   if (name && country && !name.toLowerCase().includes(country.toLowerCase())) {
     return `${name}, ${country}`;
@@ -92,21 +95,18 @@ export function routePageTitle(route: RouteRow): string {
   return name || country || "Scenic Route";
 }
 
-export function routeShortDescription(route: RouteRow): string {
-  return englishText(route, "description");
+export function routeShortDescription(route: RouteRow, lang: Language): string {
+  return localizedText(route, "description", lang);
 }
 
-export function routeMetaDescription(route: RouteRow): string {
-  const description = routeShortDescription(route);
+export function routeMetaDescription(route: RouteRow, lang: Language): string {
+  const description = routeShortDescription(route, lang);
   if (description) return truncateText(description, 155);
-  const title = routePageTitle(route);
-  return truncateText(
-    `${title} – scenic driving route with map, highlights, best season and practical tips.`,
-    155
-  );
+  const title = routePageTitle(route, lang);
+  return truncateText(translate(lang, "seo.route.fallbackDescription").replace("{title}", title), 155);
 }
 
-/** Kanonischer Pfad einer Route: /routes/<slug> (Fallback /routes/<id>). */
+/** Pfad einer Route OHNE Sprach-Präfix: /routes/<slug> (Fallback /routes/<id>). Mit Präfix: localePath(lang, routePath(route)). */
 export function routePath(route: RouteRow): string {
   return routeHref({ id: route.id, slug: typeof route.slug === "string" ? route.slug : null });
 }
@@ -117,19 +117,19 @@ function absoluteUrl(src: string): string {
   return `${SITE_URL}${src.startsWith("/") ? "" : "/"}${src}`;
 }
 
-/** Wie englishText, aber mit erhaltenen Zeilenumbrüchen (Kapitel, Highlights). */
-function multilineText(route: RouteRow, field: string): string {
-  const value = [route[`${field}_en`], route[`${field}_de`], route[field]].find(
+/** Wie localizedText, aber mit erhaltenen Zeilenumbrüchen (Kapitel, Highlights). */
+function multilineText(route: RouteRow, field: string, lang: Language): string {
+  const value = [route[`${field}_${lang}`], route[`${field}_en`], route[`${field}_de`], route[field]].find(
     (v) => typeof v === "string" && v.trim() !== ""
   );
   return typeof value === "string" ? value : "";
 }
 
 /** Kapitel wie in der Client-Komponente: 1. Zeile Titel, 2. Zeile Kurztext. */
-function routeChapters(route: RouteRow): { title: string; text: string }[] {
+function routeChapters(route: RouteRow, lang: Language): { title: string; text: string }[] {
   return [1, 2, 3, 4, 5]
     .map((n) => {
-      const lines = multilineText(route, `chapter${n}`)
+      const lines = multilineText(route, `chapter${n}`, lang)
         .split("\n")
         .map((l) => l.trim())
         .filter(Boolean);
@@ -138,19 +138,19 @@ function routeChapters(route: RouteRow): { title: string; text: string }[] {
     .filter((c) => c.title);
 }
 
-/** JSON-LD für eine Route: TouristTrip mit Land (Place/Country) und Stopps als Itinerary. */
-export function routeJsonLd(route: RouteRow) {
-  const url = `${SITE_URL}${routePath(route)}`;
-  const name = routeName(route) || routePageTitle(route);
-  const description = routeShortDescription(route);
+/** JSON-LD für eine Route: TouristTrip mit Land (Place/Country) und Stopps als Itinerary, in der Sprache der Seite. */
+export function routeJsonLd(route: RouteRow, lang: Language) {
+  const url = absoluteSiteUrl(routeHref({ id: route.id, slug: typeof route.slug === "string" ? route.slug : null }, undefined, lang));
+  const name = routeName(route, lang) || routePageTitle(route, lang);
+  const description = routeShortDescription(route, lang);
   const country = routeCountry(route);
   const region = clean(route.region);
   const image = clean(route.image_url);
-  const highlights = multilineText(route, "route_highlights")
+  const highlights = multilineText(route, "route_highlights", lang)
     .split("\n")
     .map((s) => s.trim())
     .filter((s) => s && s.toUpperCase() !== "NULL");
-  const chapters = routeChapters(route);
+  const chapters = routeChapters(route, lang);
   const start = clean(route.start_point);
   const end = clean(route.end_point);
 
@@ -172,6 +172,7 @@ export function routeJsonLd(route: RouteRow) {
     "@id": `${url}#trip`,
     name,
     url,
+    inLanguage: lang,
     ...(description ? { description } : {}),
     ...(image ? { image: absoluteUrl(image) } : {}),
     ...(place ? { touristType: "Road trip", contentLocation: place, location: place } : { touristType: "Road trip" }),
@@ -196,8 +197,8 @@ export function routeJsonLd(route: RouteRow) {
   };
 }
 
-/** JSON-LD für die Startseite: Organization + WebSite. */
-export function siteJsonLd(description: string) {
+/** JSON-LD für die Startseite (/<lang>): Organization + WebSite. */
+export function siteJsonLd(lang: Language, description: string) {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -214,7 +215,7 @@ export function siteJsonLd(description: string) {
         name: SITE_NAME,
         url: SITE_URL,
         description,
-        inLanguage: "en",
+        inLanguage: ["de", "en", "ru"],
         publisher: { "@id": `${SITE_URL}/#organization` },
       },
     ],

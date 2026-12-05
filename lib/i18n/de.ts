@@ -827,4 +827,33 @@ export const de = {
   "profile.avatarUploadError": "Fehler beim Hochladen des Avatars:",
   "profile.updateSuccess":     "Profil erfolgreich aktualisiert!",
 
+  // ==================== SEO: Seitentitel und Beschreibungen (Metadaten, Issue #40) ====================
+  // Server-seitig über translate() in lib/seo.ts bzw. lib/routeSeo.ts. Titel ohne " | Scenic Routes"
+  // (ergänzt das Title-Template), ausser seo.home.title. {title} wird ersetzt.
+  "seo.home.title": "Scenic Routes – Die schönsten Traumstraßen der Welt",
+  "seo.home.description": "Entdecke die atemberaubendsten Traumstraßen der Welt – Alpenpässe, Küstenstraßen und Panoramarouten mit Karten, Highlights und Reisetipps.",
+  "seo.ogAlt": "Scenic Routes – die schönsten Traumstraßen der Welt",
+  "seo.explore.title": "Traumstraßen entdecken",
+  "seo.explore.description": "Traumstraßen weltweit entdecken – Alpenpässe, Küstenstraßen und Roadtrips nach Land, Dauer und Landschaft filtern.",
+  "seo.plan.title": "Roadtrip planen",
+  "seo.plan.description": "Plane deinen Roadtrip entlang der schönsten Strecken der Welt – kombiniere Pässe, Küstenstraßen und Stopps zu deiner eigenen Reiseroute.",
+  "seo.about.title": "Über uns",
+  "seo.about.description": "Die Geschichte hinter Scenic Routes: eine handverlesene Sammlung der schönsten Straßen der Welt, zusammengestellt von Menschen, die gern fahren.",
+  "seo.contact.title": "Kontakt",
+  "seo.contact.description": "Schreib dem Scenic-Routes-Team – Fragen, Feedback, Routenvorschläge oder Presseanfragen.",
+  "seo.support.title": "Hilfe",
+  "seo.support.description": "Hilfe und Antworten rund um Scenic Routes – dein Konto, gespeicherte Routen und die Reiseplanung.",
+  "seo.login.title": "Anmelden",
+  "seo.login.description": "Melde dich an oder erstelle dein Scenic-Routes-Konto.",
+  "seo.myTrips.title": "Meine Reisen",
+  "seo.myTrips.description": "Deine gespeicherten Traumstraßen und geplanten Roadtrips.",
+  "seo.profile.title": "Profil",
+  "seo.profile.description": "Verwalte dein Scenic-Routes-Profil und deine Einstellungen.",
+  "seo.resetPassword.title": "Passwort zurücksetzen",
+  "seo.resetPassword.description": "Lege ein neues Passwort für dein Scenic-Routes-Konto fest.",
+  "seo.trip.title": "Reiseplaner",
+  "seo.trip.description": "Stelle deinen Roadtrip Tag für Tag zusammen und bearbeite ihn.",
+  "seo.route.fallbackDescription": "{title} – Traumstraße mit Karte, Highlights, bester Reisezeit und praktischen Tipps.",
+  "seo.route.notFound": "Route nicht gefunden",
+
 } satisfies Dictionary;

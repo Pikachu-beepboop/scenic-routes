@@ -827,4 +827,33 @@ export const en = {
   "profile.avatarUploadError": "Error uploading avatar:",
   "profile.updateSuccess":     "Profile updated successfully!",
 
+  // ==================== SEO: Seitentitel und Beschreibungen (Metadaten, Issue #40) ====================
+  // Server-seitig über translate() in lib/seo.ts bzw. lib/routeSeo.ts. Titel ohne " | Scenic Routes"
+  // (ergänzt das Title-Template), ausser seo.home.title. {title} wird ersetzt.
+  "seo.home.title": "Scenic Routes – The World's Most Beautiful Driving Routes",
+  "seo.home.description": "Discover the world's most breathtaking driving routes – alpine passes, coastal roads and scenic drives with maps, highlights and travel tips.",
+  "seo.ogAlt": "Scenic Routes – the world's most beautiful driving routes",
+  "seo.explore.title": "Explore Scenic Driving Routes",
+  "seo.explore.description": "Browse scenic drives worldwide – filter alpine passes, coastal roads and road trips by country, duration and scenery.",
+  "seo.plan.title": "Plan Your Road Trip",
+  "seo.plan.description": "Plan your road trip along the world's most scenic routes – combine passes, coastal roads and stops into your own itinerary.",
+  "seo.about.title": "About Us",
+  "seo.about.description": "The story behind Scenic Routes: a hand-picked collection of the world's most beautiful roads, curated by people who love to drive.",
+  "seo.contact.title": "Contact",
+  "seo.contact.description": "Get in touch with the Scenic Routes team – questions, feedback, route suggestions or press enquiries.",
+  "seo.support.title": "Support",
+  "seo.support.description": "Help and answers around Scenic Routes – your account, saved routes and trip planning.",
+  "seo.login.title": "Log In",
+  "seo.login.description": "Log in or create your Scenic Routes account.",
+  "seo.myTrips.title": "My Trips",
+  "seo.myTrips.description": "Your saved scenic routes and planned road trips.",
+  "seo.profile.title": "Profile",
+  "seo.profile.description": "Manage your Scenic Routes profile and settings.",
+  "seo.resetPassword.title": "Reset Password",
+  "seo.resetPassword.description": "Set a new password for your Scenic Routes account.",
+  "seo.trip.title": "Trip Builder",
+  "seo.trip.description": "Build and edit your road trip day by day.",
+  "seo.route.fallbackDescription": "{title} – scenic driving route with map, highlights, best season and practical tips.",
+  "seo.route.notFound": "Route not found",
+
 } as const;

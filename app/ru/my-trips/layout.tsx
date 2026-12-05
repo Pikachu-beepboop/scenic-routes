@@ -1,1 +1,4 @@
-export { default, metadata } from "../../_pages/my-trips/layout";
+import { metadataFor } from "../../_pages/my-trips/layout";
+
+export { default } from "../../_pages/my-trips/layout";
+export const metadata = metadataFor("ru");

@@ -3,6 +3,7 @@ import { supabasePublic, withTimeout } from "../../../../lib/supabase";
 import { SITE_URL } from "../../../../lib/seo";
 import { isUuid } from "../../../../lib/routeHref";
 import { renderOgImage, toDataUrl } from "../../../../lib/ogImage";
+import type { Language } from "../../../../lib/i18n";
 
 // Vorschaubild pro Route: Routenfoto + Titel + Land.
 // Ausgeliefert von app/og/routes/[slug]/route.tsx (eine Edge-Funktion für alle
@@ -17,12 +18,25 @@ type OgRoute = {
   title?: string | null;
   title_en?: string | null;
   title_de?: string | null;
+  title_ru?: string | null;
   country?: string | null;
   image_url?: string | null;
   description_en?: string | null;
   description_de?: string | null;
+  description_ru?: string | null;
   description?: string | null;
 };
+
+/** Text in der Sprache des Bildes, Fallback Englisch → alte Spalte → Deutsch. */
+function pick(route: OgRoute | null, field: "title" | "description", lang: Language): string {
+  if (!route) return "";
+  const value =
+    route[`${field}_${lang}` as keyof OgRoute] ||
+    route[`${field}_en`] ||
+    route[field] ||
+    route[`${field}_de`];
+  return typeof value === "string" ? value.trim() : "";
+}
 
 function truncate(text: string, max: number): string {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -62,14 +76,16 @@ async function loadPhoto(imageUrl: string | null | undefined): Promise<string | 
   }
 }
 
-/** Slug oder Datenbank-ID (alte Links) → PNG-Vorschaubild. */
-export async function renderRouteOgImage(slug: string) {
+/** Slug oder Datenbank-ID (alte Links) → PNG-Vorschaubild mit Texten in `lang`. */
+export async function renderRouteOgImage(slug: string, lang: Language = "en") {
   let route: OgRoute | null = null;
   try {
     const { data } = await withTimeout(
       supabasePublic
         .from("routes")
-        .select("title, title_en, title_de, country, image_url, description, description_en, description_de")
+        // "*": *_ru-Spalten sind nicht bei jeder Route-Tabelle sicher vorhanden – eine
+        // explizite Spaltenliste würde dann mit Fehler statt mit Fallback enden.
+        .select("*")
         .eq(isUuid(slug) ? "id" : "slug", slug)
         .maybeSingle(),
       8000
@@ -79,8 +95,8 @@ export async function renderRouteOgImage(slug: string) {
     route = null;
   }
 
-  const title = route?.title_en || route?.title || route?.title_de || "Scenic Routes";
-  const description = route?.description_en || route?.description || route?.description_de || "";
+  const title = pick(route, "title", lang) || "Scenic Routes";
+  const description = pick(route, "description", lang);
   const photo = await loadPhoto(route?.image_url);
 
   return renderOgImage({

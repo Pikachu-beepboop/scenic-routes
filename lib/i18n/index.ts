@@ -11,7 +11,7 @@
 //
 // Konvention für Keys: bereich.unterbereich.name (z.B. "nav.explore")
 // Abschnitte in allen Dateien: Gemeinsam → Homepage → Explore → Route-Detail →
-// Plan → Trip → My Trips → About → Login → Kontakt → Profil.
+// Plan → Trip → My Trips → About → Login → Kontakt → Profil → SEO.
 
 import { en } from "./en";
 import { de } from "./de";

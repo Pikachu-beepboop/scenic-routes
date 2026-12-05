@@ -6,7 +6,9 @@ export const metadata = pageMetadata({
   description:
     "Nutzungsbedingungen von Scenic Routes – Regeln für die Nutzung der Website und deines Kontos.",
   path: "/legal/terms",
-  locale: "de_DE",
+  // Nur auf Deutsch: Canonical unter allen Präfixen auf /de/legal/…, keine hreflang (Issue #40).
+  lang: "de",
+  legal: true,
 });
 
 export default function TermsOfUsePage() {
