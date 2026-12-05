@@ -31,6 +31,8 @@ import { formatDistance } from '@/lib/formatDistance';
 // Browser nach. Edge-Runtime + Metadaten: siehe ./page.tsx und ROUTING.md
 
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export interface Route {
     id: string;
     title: string;
@@ -214,7 +216,10 @@ function routeNum(value: unknown, fallback: number): number {
 }
 
 export default function RouteDetailClient({ initialRoute }: { initialRoute: Route | null }) {
-    const params = useParams();
+    const params = useParams<{ slug: string }>();
+    // Adress-Parameter ist der Slug (Issue #37). Gespeichert/verknüpft wird
+    // weiterhin über die Datenbank-ID der geladenen Route.
+    const slugParam = String(params.slug ?? '');
     const router = useRouter();
     const pathname = usePathname();
     // GEÄNDERT: Query (z.B. ?from=/plan…) beim Login-Rücksprung mitnehmen,
@@ -226,6 +231,7 @@ export default function RouteDetailClient({ initialRoute }: { initialRoute: Rout
     const loginHref = `/login?redirect=${encodeURIComponent(pathname + currentSearch)}`;
 
     const [route, setRoute] = useState<Route | null>(initialRoute);
+    const routeId = route?.id;
     const [loading, setLoading] = useState(!initialRoute);
     const [isSaved, setIsSaved] = useState(false);
     // GEÄNDERT: zentraler Auth-State statt supabase.auth.getUser() (das ist ein
@@ -321,7 +327,7 @@ export default function RouteDetailClient({ initialRoute }: { initialRoute: Rout
         // hält dort den Auth-Lock, Queries darin können die App verklemmen.
         checkIfSaved(user.id);
         fetchProfile(user.id);
-    }, [user, params.id]);
+    }, [user, routeId]);
 
     useEffect(() => {
         if (!showUserMenu) return;
@@ -363,7 +369,7 @@ export default function RouteDetailClient({ initialRoute }: { initialRoute: Rout
                 supabasePublic
                     .from('routes')
                     .select('*')
-                    .eq('id', params.id)
+                    .eq(UUID_RE.test(slugParam) ? 'id' : 'slug', slugParam)
                     .single(),
                 'loadRoute',
                 10000
@@ -372,15 +378,16 @@ export default function RouteDetailClient({ initialRoute }: { initialRoute: Rout
             setLoading(false);
         }
         loadRoute();
-    }, [params.id, initialRoute]);
+    }, [slugParam, initialRoute]);
 
     const checkIfSaved = async (userId: string) => {
+        if (!routeId) return;
         const data = await safeQuery<{ id: string }>(
             supabase
                 .from('saved_routes')
                 .select('id')
                 .eq('user_id', userId)
-                .eq('route_id', params.id)
+                .eq('route_id', routeId)
                 .maybeSingle(),
             'checkIfSaved'
         );
@@ -392,6 +399,7 @@ export default function RouteDetailClient({ initialRoute }: { initialRoute: Rout
             router.push(loginHref);
             return;
         }
+        if (!routeId) return;
 
         try {
             if (isSaved) {
@@ -400,14 +408,14 @@ export default function RouteDetailClient({ initialRoute }: { initialRoute: Rout
                         .from('saved_routes')
                         .delete()
                         .eq('user_id', user.id)
-                        .eq('route_id', params.id)
+                        .eq('route_id', routeId)
                 );
                 setIsSaved(false);
             } else {
                 await withTimeout(
                     supabase
                         .from('saved_routes')
-                        .insert([{ user_id: user.id, route_id: params.id }])
+                        .insert([{ user_id: user.id, route_id: routeId }])
                 );
                 setIsSaved(true);
             }

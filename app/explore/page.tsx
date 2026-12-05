@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useMemo, useCallback, useDeferredVa
 import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { supabase, supabasePublic, withTimeout, safeQuery } from "../../lib/supabase";
+import { routeHref } from "../../lib/routeHref";
 import { useAuth, signOutSafe } from "../../lib/useAuth";
 import { useTheme } from "next-themes";
 import { ThemeSwitch } from "../components/ThemeSwitch";
@@ -24,6 +25,7 @@ import {
 
 type Route = {
   id: string;
+  slug?: string | null;
   title: string;
   title_en?: string;
   title_de?: string;
@@ -471,7 +473,7 @@ function ExplorePageInner() {
 
   const pickSuggestion = (index: number) => {
     if (index < suggestions.routes.length) {
-      router.push(`/routedetail/${suggestions.routes[index].id}`);
+      router.push(routeHref(suggestions.routes[index]));
       return;
     }
     const region = suggestions.regions[index - suggestions.routes.length];
@@ -749,7 +751,7 @@ function ExplorePageInner() {
     const elevation = Number(firstText(route, ["elevation_gain_m"]));
     const season = routeSeason(route);
     const saved = savedRoutes.includes(route.id);
-    const href = `/routedetail/${route.id}`;
+    const href = routeHref(route);
     return (
       <article className="xp-row" key={route.id}>
         <Link href={href} prefetch={false} className="xp-row-media" aria-label={title}>
@@ -1715,7 +1717,7 @@ function ExplorePageInner() {
           </div>
 
           {slides[slide]?.route && (
-            <Link href={`/routedetail/${slides[slide].route!.id}`} prefetch={false} className="xp-now">
+            <Link href={routeHref(slides[slide].route!)} prefetch={false} className="xp-now">
               {tx.nowShowing} <b>{localized(slides[slide].route!, "title", lang) || slides[slide].route!.title}</b>, {slides[slide].route!.country}
             </Link>
           )}

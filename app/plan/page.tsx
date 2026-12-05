@@ -26,6 +26,7 @@ import { useLanguage } from "../LanguageContext";
 import { useUnit } from "../UnitContext";
 import { formatDistance } from "@/lib/formatDistance";
 import { supabasePublic, safeQuery, getSessionSafe } from "../../lib/supabase";
+import { routeHref } from "../../lib/routeHref";
 import { useAuth } from "../../lib/useAuth";
 import type { TranslationKey } from "@/lib/translations";
 import {
@@ -68,10 +69,11 @@ import "../profile/profile.css";
 /** Genau die Spalten, die Karte und Matching brauchen. */
 const ROUTE_COLUMNS =
   "id, title, title_en, title_de, title_ru, description, description_en, description_de, description_ru, " +
-  "country, duration, distance_km, image_url, start_lat, start_lng, end_lat, end_lng";
+  "country, duration, distance_km, image_url, start_lat, start_lng, end_lat, end_lng, slug";
 
 type PlannerRoute = {
   id: string;
+  slug?: string | null;
   title: string | null;
   country: string | null;
   duration: string | null;
@@ -1821,7 +1823,7 @@ function PlanPageContent() {
                         selected={selected}
                         removing={inTrip && !selected}
                         onToggleSelect={toggleSelect}
-                        detailHref={`/routedetail/${candidate.route.id}?from=${encodeURIComponent(planUrl)}`}
+                        detailHref={routeHref(candidate.route, `from=${encodeURIComponent(planUrl)}`)}
                         onViewRoute={handleViewRoute}
                         selectLabel={t("plan.select")}
                         selectedLabel={t("plan.selected")}

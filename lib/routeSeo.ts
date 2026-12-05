@@ -1,8 +1,9 @@
 import { cache } from "react";
 import { supabasePublic, withTimeout } from "./supabase";
 import { SITE_NAME, SITE_URL } from "./seo";
+import { isUuid, routeHref } from "./routeHref";
 
-// Serverseitige Helfer für /routedetail/[id] (Issue #34, Block 2 + 6):
+// Serverseitige Helfer für /routes/[slug] (Issue #34, Block 2 + 6; Issue #37):
 // Route laden, Metadaten-Texte bauen, JSON-LD erzeugen.
 //
 // Sprache: serverseitig wird – wie im LanguageContext (Default "en") – Englisch
@@ -19,26 +20,31 @@ export type RouteLoadResult =
  * Lädt eine Route genau einmal pro Request. `cache()` sorgt dafür, dass
  * generateMetadata() und die Seite selbst sich dieselbe Abfrage teilen.
  *
- * - "missing": es gibt keine Route mit dieser ID (auch ungültige UUID) -> 404
+ * `key` ist der Slug aus der Adresse (/routes/<slug>) – oder eine UUID, dann
+ * wird per ID gesucht (alte Links, Fallback-Links ohne Slug; die Seite leitet
+ * anschließend auf den Slug um).
+ *
+ * - "missing": es gibt keine Route mit diesem Slug / dieser ID -> 404
  * - "error":   Supabase nicht erreichbar / Timeout -> Seite fällt auf das
  *              bisherige Laden im Browser zurück, statt fälschlich 404 zu melden
  */
-export const loadRoute = cache(async (id: string): Promise<RouteLoadResult> => {
+export const loadRoute = cache(async (key: string): Promise<RouteLoadResult> => {
+  const column = isUuid(key) ? "id" : "slug";
   try {
     const { data, error } = await withTimeout(
-      supabasePublic.from("routes").select("*").eq("id", id).maybeSingle(),
+      supabasePublic.from("routes").select("*").eq(column, key).maybeSingle(),
       10000
     );
     if (error) {
       // 22P02 = "invalid input syntax for type uuid" -> diese Route gibt es nicht
       if (error.code === "22P02") return { status: "missing" };
-      console.error("routedetail: loadRoute failed:", error);
+      console.error("routes: loadRoute failed:", error);
       return { status: "error" };
     }
     if (!data) return { status: "missing" };
     return { status: "ok", route: data as RouteRow };
   } catch (err) {
-    console.error("routedetail: loadRoute failed:", err);
+    console.error("routes: loadRoute failed:", err);
     return { status: "error" };
   }
 });
@@ -100,8 +106,9 @@ export function routeMetaDescription(route: RouteRow): string {
   );
 }
 
-export function routePath(id: string): string {
-  return `/routedetail/${encodeURIComponent(id)}`;
+/** Kanonischer Pfad einer Route: /routes/<slug> (Fallback /routes/<id>). */
+export function routePath(route: RouteRow): string {
+  return routeHref({ id: route.id, slug: typeof route.slug === "string" ? route.slug : null });
 }
 
 /** Absolute Bild-URL (Bilder liegen meist relativ unter public/, z. B. "/amalfi_coast_road.jpg"). */
@@ -133,7 +140,7 @@ function routeChapters(route: RouteRow): { title: string; text: string }[] {
 
 /** JSON-LD für eine Route: TouristTrip mit Land (Place/Country) und Stopps als Itinerary. */
 export function routeJsonLd(route: RouteRow) {
-  const url = `${SITE_URL}${routePath(route.id)}`;
+  const url = `${SITE_URL}${routePath(route)}`;
   const name = routeName(route) || routePageTitle(route);
   const description = routeShortDescription(route);
   const country = routeCountry(route);

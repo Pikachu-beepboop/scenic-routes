@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   // Bewusst KEIN canonical / og:url hier: beides würde an alle Unterseiten
-  // vererbt (auch an /routedetail/…, die erst mit Block 2 aus Issue #34 eigene
+  // vererbt (auch an /routes/… (früher /routedetail/…), die erst mit Block 2 aus Issue #34 eigene
   // Metadaten bekommen) und sie alle als Duplikat der Startseite markieren.
   openGraph: {
     type: "website",

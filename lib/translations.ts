@@ -232,7 +232,7 @@ export const translations = {
   "explore.xp.months": { en: "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec", de: "Jan,Feb,Mär,Apr,Mai,Jun,Jul,Aug,Sep,Okt,Nov,Dez", ru: "Янв,Фев,Мар,Апр,Май,Июн,Июл,Авг,Сен,Окт,Ноя,Дек" },
 
 
-  // ==================== Route-Detail-Seite (/routedetail/[id]) ====================
+  // ==================== Route-Detail-Seite (/routes/[slug]) ====================
 
   // Quick Facts Bar
   "routeDetail.driveTime":   { en: "Drive Time",   de: "Fahrzeit",       ru: "Время в пути" },

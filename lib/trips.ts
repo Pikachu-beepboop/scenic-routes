@@ -12,6 +12,7 @@ import { supabase, safeQuery, withTimeout, isAuthError, resetAuthState } from ".
 /** Die Routen-Felder, die Trip-Liste und Builder anzeigen. */
 export type TripRoute = {
   id: string;
+  slug?: string | null;
   title: string | null;
   title_en?: string | null;
   title_de?: string | null;
@@ -56,7 +57,7 @@ const TRIP_SELECT = `
     id, day_number, label,
     trip_stops (
       id, position, route_id,
-      routes ( id, title, title_en, title_de, title_ru, country, distance_km, duration, image_url, start_lat, start_lng, end_lat, end_lng )
+      routes ( id, slug, title, title_en, title_de, title_ru, country, distance_km, duration, image_url, start_lat, start_lng, end_lat, end_lng )
     )
   )
 `;

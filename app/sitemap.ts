@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { supabasePublic, withTimeout } from "../lib/supabase";
 import { SITE_URL } from "../lib/seo";
+import { routeHref } from "../lib/routeHref";
 
 // Wird pro Request erzeugt, damit neu angelegte Routen sofort in der Sitemap
 // stehen (kein Rebuild nötig). Cloudflare Pages verlangt für dynamische Routen
@@ -24,16 +25,23 @@ const STATIC_PAGES: {
   { path: "/legal/terms", changeFrequency: "yearly", priority: 0.1 },
 ];
 
-type RouteRow = { id: string; updated_at?: string | null; created_at?: string | null };
+type RouteRow = { id: string; slug?: string | null; updated_at?: string | null; created_at?: string | null };
 
 /**
- * Lädt alle Routen-IDs. Alle Zeilen in `routes` sind öffentlich (Explore zeigt
+ * Lädt alle Routen-IDs und -Slugs (Adresse /routes/<slug>, Issue #37). Alle Zeilen in `routes` sind öffentlich (Explore zeigt
  * sie ungefiltert), es gibt keine Entwurfs-Spalte. Für `lastModified` wird
  * `updated_at` bzw. `created_at` genutzt, falls die Spalte existiert – sonst
  * bleibt das Feld leer, statt ein falsches Datum zu behaupten.
  */
 async function loadRoutes(): Promise<RouteRow[]> {
-  for (const columns of ["id, updated_at", "id, created_at", "id"]) {
+  for (const columns of [
+    "id, slug, updated_at",
+    "id, slug, created_at",
+    "id, slug",
+    // Fallback, falls die slug-Spalte (Migration routes_slug) noch fehlt:
+    // dann /routes/<id>, die Seite leitet um.
+    "id",
+  ]) {
     try {
       const { data, error } = await withTimeout(
         supabasePublic.from("routes").select(columns),
@@ -60,7 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routeEntries: MetadataRoute.Sitemap = routes.map((route) => {
     const modified = route.updated_at ?? route.created_at;
     return {
-      url: `${SITE_URL}/routedetail/${encodeURIComponent(route.id)}`,
+      url: `${SITE_URL}${routeHref(route)}`,
       ...(modified ? { lastModified: new Date(modified) } : {}),
       changeFrequency: "monthly",
       priority: 0.8,

@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { supabasePublic, withTimeout } from "../../../lib/supabase";
 import { SITE_URL } from "../../../lib/seo";
+import { isUuid } from "../../../lib/routeHref";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgImage, toDataUrl } from "../../../lib/ogImage";
 
 // Vorschaubild pro Route: Routenfoto + Titel + Land.
@@ -65,8 +66,9 @@ async function loadPhoto(imageUrl: string | null | undefined): Promise<string | 
   }
 }
 
-export default async function Image({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
+  // Adresse ist /routes/<slug>; alte/ID-Links (/routes/<uuid>) funktionieren ebenfalls.
+  const { slug } = await params;
 
   let route: OgRoute | null = null;
   try {
@@ -74,7 +76,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
       supabasePublic
         .from("routes")
         .select("title, title_en, title_de, country, image_url, description, description_en, description_de")
-        .eq("id", id)
+        .eq(isUuid(slug) ? "id" : "slug", slug)
         .maybeSingle(),
       8000
     );

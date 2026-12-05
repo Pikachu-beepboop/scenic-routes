@@ -60,7 +60,7 @@ function LoginPageInner() {
   const backLabel = useMemo(() => {
     if (redirectPath.startsWith("/explore")) return t("login.back.explore");
     if (redirectPath.startsWith("/my-trips")) return t("login.back.myTrips");
-    if (redirectPath.startsWith("/routedetail")) return t("login.back.route");
+    if (redirectPath.startsWith("/routes")) return t("login.back.route");
     if (redirectPath.startsWith("/about")) return t("login.back.about");
     if (redirectPath === "/") return t("login.back.home");
 
