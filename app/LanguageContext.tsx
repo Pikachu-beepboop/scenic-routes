@@ -46,7 +46,7 @@ function readLangCookie(): string | null {
 }
 
 /**
- * Die Sprache kommt aus der Adresse (/de/…, /en/…, /ru/…): app/[lang]/layout.tsx
+ * Die Sprache kommt aus der Adresse (/de/…, /en/…, /ru/…): app/<lang>/layout.tsx
  * reicht sie vom Server herein. Dadurch ist schon das ausgelieferte HTML in der
  * richtigen Sprache – kein englisches „Aufblitzen“ mehr.
  */

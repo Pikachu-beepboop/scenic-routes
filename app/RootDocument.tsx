@@ -9,11 +9,11 @@ import CookieBanner from "./components/CookieBanner";
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../lib/seo";
 import type { Language } from "../lib/i18n";
 
-// Gemeinsames HTML-Gerüst der beiden Root-Layouts (Issue #40):
-//   app/[lang]/layout.tsx  – alle Seiten unter /de, /en, /ru (<html lang> aus der Adresse)
-//   app/admin/layout.tsx   – Admin ohne Sprach-Präfix
-// Next.js erlaubt kein Root-Layout oberhalb von [lang], das den Parameter
-// kennt; deshalb zwei Root-Layouts mit diesem gemeinsamen Gerüst.
+// Gemeinsames HTML-Gerüst aller Root-Layouts (Issue #40):
+//   app/de/layout.tsx, app/en/layout.tsx, app/ru/layout.tsx – je eine Sprache
+//   app/admin/layout.tsx – Admin ohne Sprach-Präfix
+// Feste Sprachordner statt eines [lang]-Segments, damit die Seiten statisch
+// vorgerendert werden (siehe ROUTING.md).
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

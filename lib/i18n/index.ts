@@ -24,7 +24,7 @@ export type Language = "en" | "de" | "ru";
 export const dictionaries: Record<Language, Dictionary> = { en, de, ru };
 
 // ==================== Sprach-Adressen (Issue #40) ====================
-// Jede Seite liegt unter /<lang>/… (app/[lang]/…). Englisch ist Standard.
+// Jede Seite liegt unter /<lang>/… (app/de, app/en, app/ru → app/_pages). Englisch ist Standard.
 
 export const LANGUAGES = ["de", "en", "ru"] as const satisfies readonly Language[];
 export const DEFAULT_LANGUAGE: Language = "en";

@@ -14,13 +14,16 @@ nicht — Abweichungen fallen erst nach dem Deploy als 404 auf. Regeln, Skript
 
 # Sprach-Adressen /de, /en, /ru (Issue #40)
 
-Alle Seiten ausser `/admin` und `/api` liegen unter `app/[lang]/…` und sind nur
-mit Präfix erreichbar (`/de/explore`). `middleware.ts` leitet Adressen ohne
-Präfix um (Cookie `lang` → `Accept-Language` → `en`). Im Code interne Pfade
+Alle Seiten ausser `/admin` und `/api` sind nur mit Präfix erreichbar
+(`/de/explore`). Feste Ordner `app/de`, `app/en`, `app/ru` mit dünnen Wrappern;
+der Seiten-Code liegt einmalig in `app/_pages/…`. Neue Seiten: Code dort
+anlegen und den Wrapper in allen drei Sprachordnern ergänzen. Kein
+`runtime = "edge"` auf normalen Seiten (25-MiB-Limit der Pages Functions).
+`middleware.ts` leitet Adressen ohne Präfix um (Cookie `lang` → `Accept-Language` → `en`). Im Code interne Pfade
 **ohne** Präfix schreiben und `Link`, `useRouter`, `usePathname` aus
 `@/lib/i18n/navigation` statt aus `next/link` / `next/navigation` importieren –
 die setzen bzw. entfernen den Präfix. Server-Code / Supabase-Redirects:
-`localePath(lang, path)` aus `lib/i18n`. `Link` aus `@/lib/i18n/navigation` hat `prefetch={false}` als Standard.
+`localePath(lang, path)` aus `lib/i18n`.
 Nicht auf `proxy.ts` umstellen
 (Node-Runtime, laeuft nicht auf Cloudflare Pages). Details in [ROUTING.md](ROUTING.md).
 
@@ -32,7 +35,7 @@ die Seite leitet dann per 308 um) – nie `/routedetail/…` oder die ID von Han
 Die alte Adresse `/routedetail/<id>` existiert nur noch als 308-Umleitung.
 
 Jeder `<Link href={routeHref(…)}>` bekommt `prefetch={false}`.
-Alle Seiten unter `app/[lang]` sind dynamisch gerendert (Edge-Runtime aus
-`app/[lang]/layout.tsx`, kein `generateStaticParams`), deshalb existiert kein
+Die Routenseiten `app/<lang>/routes/[slug]/page.tsx` sind dynamisch gerendert
+(Edge-Runtime, kein `generateStaticParams`), deshalb existiert kein
 Prefetch-Payload und Next.js' Hintergrund-Prefetch laeuft auf Cloudflare Pages in
 einen 404. Details in [ROUTING.md](ROUTING.md).

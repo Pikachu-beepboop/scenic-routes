@@ -151,27 +151,50 @@ vorgerendert werden (z. B. `generateStaticParams()` ueber alle Routen-IDs).
 
 ## Sprach-Präfix: `/de`, `/en`, `/ru` (Issue #40)
 
-* **Ordner:** alle Seiten unter `app/[lang]/…`, Root-Layout
-  `app/[lang]/layout.tsx` (`<html lang>` aus der Adresse, andere Werte als
-  de/en/ru → `notFound()` → 404).
-  `/admin` hat ein eigenes Root-Layout (`app/admin/layout.tsx`, englisch);
-  beide nutzen `app/RootDocument.tsx`.
-* **Edge-Runtime für alles unter `/[lang]`:** das Layout setzt
-  `export const runtime = "edge"`, das gilt für alle Unterseiten. Kein
-  `generateStaticParams` / `dynamicParams`: `@cloudflare/next-on-pages` lehnt
-  vorgerenderte Seiten unter `[lang]` ab ("Invalid prerender config", "not
-  configured to run with the Edge Runtime"). Folge: **alle** Seiten werden pro
-  Request gerendert und es gibt für keine Seite mehr Prefetch-Payloads
-  (siehe oben) → `Link` aus `lib/i18n/navigation.tsx` setzt `prefetch={false}`
-  als Standard.
+* **Ordner:** feste Sprachordner `app/de`, `app/en`, `app/ru` – **kein**
+  dynamisches `[lang]`-Segment. Jeder Sprachordner hat ein eigenes Root-Layout
+  (`app/<lang>/layout.tsx`, `<html lang="…">`); `/admin` hat ein eigenes
+  (`app/admin/layout.tsx`, englisch). Alle nutzen `app/RootDocument.tsx`.
+* **Seiten-Code nur einmal:** in `app/_pages/…` (privater Ordner, kein
+  Routing). Die Dateien in `app/<lang>/…` sind dünne Wrapper, z. B.
+  `export { default } from "../../_pages/explore/page";` bzw.
+  `export { default, metadata } from "../../_pages/explore/layout";`.
+  **Neue Seite:** Code in `app/_pages/<seite>/` anlegen und in allen drei
+  Sprachordnern denselben Wrapper ergänzen.
+* **Statisch vs. Edge:** Die normalen Seiten haben weder `runtime = "edge"`
+  noch `generateStaticParams` – Next.js rendert sie beim Build als statisches
+  HTML vor, next-on-pages liefert sie als Dateien aus (keine Function).
+  Edge-Funktionen gibt es nur für:
+  `app/<lang>/routes/[slug]/page.tsx` (Wrapper um
+  `app/_pages/routes/[slug]/RouteDetailPage.tsx`, `routeDetailPage("<lang>")`),
+  `app/og/routes/[slug]/route.tsx` (Vorschaubild, eine Funktion für alle
+  Sprachen), `app/api/*` und `app/sitemap.ts`.
+* **Warum so (Größenlimit):** next-on-pages bündelt jede Edge-Route einzeln
+  (ca. 0,5–2,3 MB pro Funktion), Cloudflare erlaubt insgesamt 25 MiB. Mit
+  `runtime = "edge"` für alles unter `[lang]` waren es 21 Funktionen / 37 MB.
+  Deshalb: kein `opengraph-image.tsx` / `twitter-image.tsx` pro Sprachordner
+  (og:image/twitter:image setzt `generateMetadata` auf `/og/routes/<slug>`),
+  und `/<lang>/routedetail/<uuid>` ist eine statische Umleitung in
+  `next.config.ts` statt einer Seite. **Vor jeder neuen Edge-Route prüfen**,
+  ob sie wirklich nötig ist (Build Summary von
+  `npx @cloudflare/next-on-pages@1.13.16`).
+* **Prefetch:** Die statischen Seiten haben wieder Prefetch-Payloads, `Link`
+  aus `lib/i18n/navigation.tsx` verhält sich wie `next/link`.
+  `prefetch={false}` bei Routen-Links bleibt Pflicht.
+* **Sprachwechsel lädt die Seite neu:** /de → /en wechselt das Root-Layout,
+  Next.js macht dabei eine vollständige Navigation statt eines
+  Client-Übergangs.
 * **Weiterleitung:** `middleware.ts` (bewusst nicht `proxy.ts`: der laeuft in
   Next.js 16 immer in Node.js, Cloudflare Pages kann nur Edge). Adressen ohne
   Präfix → 307 auf `/<lang>/…`, Query bleibt. Sprache: Cookie `lang` →
   `Accept-Language` → `en`. Adressen mit Präfix, `/admin`, `/api`, `/_next`,
   `/og`, `sitemap.xml`, `robots.txt` und Dateien laufen gar nicht durch die
   Middleware – also nie eine automatische Umleitung in eine andere Sprache.
-* **Alte Adresse** `/routedetail/<id>` → Middleware → `/<lang>/routedetail/<id>`
-  → 308 `/<lang>/routes/<slug>`.
+* **Alte Adresse** `/routedetail/<uuid>` → Middleware → 307
+  `/<lang>/routes/<uuid>` → 308 `/<lang>/routes/<slug>`.
+  `/<lang>/routedetail/<uuid>` → 308 (`redirects()` in `next.config.ts`) →
+  `/<lang>/routes/<uuid>` → 308 `/<lang>/routes/<slug>`. Query bleibt jeweils
+  erhalten, unbekannte ID → 404.
 * **Links:** interne Pfade ohne Präfix schreiben (`"/explore"`,
   `routeHref(route)`), `Link` / `useRouter` / `usePathname` aus
   `lib/i18n/navigation.tsx` setzen bzw. entfernen den Präfix. Server-Code:

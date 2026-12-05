@@ -21,11 +21,17 @@ import { LANG_COOKIE, pickLanguage } from "./lib/i18n/paths";
 // Umstellen auf proxy.ts erst, wenn das Deployment Node.js unterstützt
 // (z. B. Wechsel auf @opennextjs/cloudflare).
 
+const LEGACY_ROUTEDETAIL = /^\/routedetail\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i;
+
 export function middleware(request: NextRequest) {
   const lang = pickLanguage(request.cookies.get(LANG_COOKIE)?.value, request.headers.get("accept-language"));
 
   const url = request.nextUrl.clone();
-  url.pathname = `/${lang}${url.pathname === "/" ? "" : url.pathname}`;
+  // Alte Adresse /routedetail/<id> direkt auf /<lang>/routes/<id> – die
+  // Routenseite leitet von dort per 308 auf den Slug um (inkl. Query).
+  const legacy = url.pathname.match(LEGACY_ROUTEDETAIL);
+  const path = legacy ? `/routes/${legacy[1]}` : url.pathname;
+  url.pathname = `/${lang}${path === "/" ? "" : path}`;
 
   // 307: Ziel hängt von Cookie/Browser-Sprache ab, darf also nicht dauerhaft
   // gecacht werden.
