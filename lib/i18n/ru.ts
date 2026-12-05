@@ -827,4 +827,33 @@ export const ru = {
   "profile.avatarUploadError": "Ошибка загрузки аватара:",
   "profile.updateSuccess":     "Профиль успешно обновлён!",
 
+  // ==================== SEO: Seitentitel und Beschreibungen (Metadaten, Issue #40) ====================
+  // Server-seitig über translate() in lib/seo.ts bzw. lib/routeSeo.ts. Titel ohne " | Scenic Routes"
+  // (ergänzt das Title-Template), ausser seo.home.title. {title} wird ersetzt.
+  "seo.home.title": "Scenic Routes – самые красивые автомобильные маршруты мира",
+  "seo.home.description": "Откройте для себя самые захватывающие автомобильные маршруты мира – альпийские перевалы, прибрежные дороги и живописные трассы с картами, главными достопримечательностями и советами для путешествий.",
+  "seo.ogAlt": "Scenic Routes – самые красивые автомобильные маршруты мира",
+  "seo.explore.title": "Живописные автомобильные маршруты",
+  "seo.explore.description": "Живописные маршруты по всему миру – фильтруйте альпийские перевалы, прибрежные дороги и автопутешествия по стране, длительности и пейзажу.",
+  "seo.plan.title": "Спланируйте автопутешествие",
+  "seo.plan.description": "Спланируйте автопутешествие по самым живописным дорогам мира – объединяйте перевалы, прибрежные трассы и остановки в собственный маршрут.",
+  "seo.about.title": "О нас",
+  "seo.about.description": "История Scenic Routes: тщательно отобранная коллекция самых красивых дорог мира от людей, которые любят водить.",
+  "seo.contact.title": "Контакты",
+  "seo.contact.description": "Свяжитесь с командой Scenic Routes – вопросы, отзывы, предложения маршрутов или запросы прессы.",
+  "seo.support.title": "Поддержка",
+  "seo.support.description": "Помощь и ответы по Scenic Routes – ваш аккаунт, сохранённые маршруты и планирование поездок.",
+  "seo.login.title": "Вход",
+  "seo.login.description": "Войдите или создайте аккаунт Scenic Routes.",
+  "seo.myTrips.title": "Мои поездки",
+  "seo.myTrips.description": "Ваши сохранённые маршруты и запланированные автопутешествия.",
+  "seo.profile.title": "Профиль",
+  "seo.profile.description": "Управляйте профилем и настройками Scenic Routes.",
+  "seo.resetPassword.title": "Сброс пароля",
+  "seo.resetPassword.description": "Задайте новый пароль для аккаунта Scenic Routes.",
+  "seo.trip.title": "Планировщик поездки",
+  "seo.trip.description": "Составляйте и редактируйте автопутешествие по дням.",
+  "seo.route.fallbackDescription": "{title} – живописный автомобильный маршрут с картой, главными достопримечательностями, лучшим сезоном и практическими советами.",
+  "seo.route.notFound": "Маршрут не найден",
+
 } satisfies Dictionary;

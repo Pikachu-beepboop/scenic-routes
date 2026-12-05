@@ -9,6 +9,7 @@ const adminMeta = pageMetadata({
   title: "Admin",
   description:
     "Scenic Routes administration.",
+  lang: "en",
   path: "/admin",
   noindex: true,
 });

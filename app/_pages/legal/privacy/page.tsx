@@ -6,7 +6,9 @@ export const metadata = pageMetadata({
   description:
     "Datenschutzerklärung von Scenic Routes – welche Daten wir verarbeiten, wofür und welche Rechte du hast.",
   path: "/legal/privacy",
-  locale: "de_DE",
+  // Nur auf Deutsch: Canonical unter allen Präfixen auf /de/legal/…, keine hreflang (Issue #40).
+  lang: "de",
+  legal: true,
 });
 
 export default function PrivacyPolicyPage() {

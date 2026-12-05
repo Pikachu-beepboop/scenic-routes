@@ -62,13 +62,35 @@ const TEXT = {
     imprint: "Imprint",
     privacy: "Privacy Policy",
   },
+  // Russisch (Issue #40, Block 6): Banner folgt der Sprache der Adresse (/ru/…).
+  ru: {
+    heading1: "Мы используем cookie",
+    heading2: "и похожие технологии",
+    body: "Мы используем файлы cookie и похожие технологии, чтобы обеспечивать работу сайта, вход в аккаунт и – с вашего согласия – показывать Google Maps. Подробнее читайте в нашей",
+    privacyLink: "Политике конфиденциальности.",
+    acceptAll: "Принять все",
+    rejectAll: "Отклонить все",
+    settings: "Настройки",
+    settingsHeading: "Настройки cookie",
+    necessaryTitle: "Необходимые",
+    necessaryBadge: "Всегда активны",
+    necessaryDesc:
+      "Эти файлы cookie и технологии хранения необходимы для работы сайта и не могут быть отключены. Среди прочего они обеспечивают вход в аккаунт, безопасную работу и сохранение ваших настроек cookie.",
+    mapsTitle: "Google Maps",
+    mapsDesc:
+      "С вашего согласия загружаются карты Google Maps. При этом Google может обрабатывать персональные данные, например ваш IP-адрес и сведения об устройстве.",
+    save: "Сохранить выбор",
+    imprint: "Импрессум",
+    privacy: "Политика конфиденциальности",
+  },
 } as const;
 
 type Lang = keyof typeof TEXT;
 
 export default function CookieBanner() {
+  // Sprache aus der Adresse (/de, /en, /ru) über den LanguageProvider.
   const { lang: siteLang } = useLanguage();
-  const t = TEXT[siteLang as Lang] ?? TEXT.de;
+  const t = TEXT[siteLang as Lang] ?? TEXT.en;
 
   const [visible, setVisible] = useState(false);
   const [showSettings, setShowSettings] = useState(false);

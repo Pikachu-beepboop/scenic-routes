@@ -1,13 +1,9 @@
 import type { ReactNode } from "react";
-import { pageMetadata } from "../../../lib/seo";
+import { seoPageMetadata } from "../../../lib/seo";
 
-export const metadata = pageMetadata({
-  title: "My Trips",
-  description:
-    "Your saved scenic routes and planned road trips.",
-  path: "/my-trips",
-  noindex: true,
-});
+// Metadaten pro Sprache (Texte: "seo.myTrips.*" in lib/i18n). Die Wrapper in
+// app/<lang>/my-trips/layout.tsx rufen metadataFor("<lang>") auf.
+export const metadataFor = seoPageMetadata("myTrips", "/my-trips", { noindex: true });
 
 export default function MyTripsLayout({ children }: { children: ReactNode }) {
   return children;

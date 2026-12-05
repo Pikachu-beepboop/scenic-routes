@@ -5,6 +5,10 @@
 > unten beschreiben die Historie mit den alten Pfaden; alles dort Gesagte zum
 > Prefetching gilt fuer `/routes/[slug]` unveraendert. Siehe
 > [Sprechende URLs](#sprechende-urls-routesslug-issue-37) am Ende.
+>
+> **Seit Issue #40** haben alle Seiten einen Sprach-Präfix (`/de/routes/<slug>`),
+> Seiten-Code liegt in `app/_pages/`. Siehe die beiden letzten Abschnitte
+> (Sprach-Präfix, SEO pro Sprache).
 
 ## Symptom
 
@@ -138,7 +142,7 @@ vorgerendert werden (z. B. `generateStaticParams()` ueber alle Routen-IDs).
   Parameter eine UUID, per `id` – und die Seite leitet dann mit
   `permanentRedirect` (308) auf `/routes/<slug>` um, Query-Parameter (z. B.
   `?from=…`) bleiben erhalten. Unbekannter Slug/ID → `notFound()` (404).
-* **Canonical / og:url / JSON-LD** zeigen auf `/routes/<slug>`.
+* **Canonical / og:url / JSON-LD** zeigen auf `/<lang>/routes/<slug>` (seit Issue #40, siehe unten).
 * **Alte Adresse:** `app/routedetail/[id]/page.tsx` ist nur noch eine
   Umleitung `/routedetail/<id>` → 308 `/routes/<slug>` (inkl. Query),
   unbekannte ID → 404.
@@ -203,3 +207,42 @@ vorgerendert werden (z. B. `generateStaticParams()` ueber alle Routen-IDs).
 * **Sprachwechsel:** `setLang()` setzt das Cookie `lang` (1 Jahr) und wechselt
   auf dieselbe Seite in der anderen Sprache. Alte localStorage-Einstellung
   `language` wird einmalig ins Cookie übernommen.
+
+## SEO pro Sprache: Canonical, hreflang, Sitemap (Issue #40, Block 5/6)
+
+* **Metadaten pro Sprache:** Seitentitel und Beschreibungen stehen in
+  `lib/i18n/{en,de,ru}.ts` (Abschnitt „SEO“, Keys `seo.<seite>.title` /
+  `.description`). `pageMetadata({ lang, path, page })` aus `lib/seo.ts` baut
+  daraus Titel, Beschreibung, Open Graph (`og:locale` `de_DE|en_US|ru_RU`),
+  Canonical und hreflang. `path` immer **ohne** Präfix.
+* **Wrapper:** `app/_pages/<seite>/layout.tsx` exportiert
+  `metadataFor = seoPageMetadata("<key>", "/<seite>")`; die Wrapper
+  `app/<lang>/<seite>/layout.tsx` setzen `export const metadata = metadataFor("<lang>")`.
+  Startseite: `homeMetadata(lang)` / `homePage(lang)` aus `app/_pages/page.tsx`.
+  Root-Layouts: `rootMetadataFor(lang)` aus `app/RootDocument.tsx`.
+  **Neue Seite:** Texte in allen drei Wörterbüchern ergänzen, `SeoPage` in
+  `lib/seo.ts` erweitern, Wrapper in allen drei Sprachordnern.
+* **Canonical** zeigt auf die eigene Sprachversion (`/de/explore`),
+  **hreflang** (`alternates.languages`) auf `de`, `en`, `ru` und
+  `x-default` = `/en/…`. Private Seiten (`noindex`) haben beides nicht.
+* **Routenseiten:** Titel/Beschreibung aus `title_<lang>` /
+  `description_<lang>`, Fallback Englisch → Deutsch → alte Spalte (wie
+  `localizedRouteText` im Client). JSON-LD (`TouristTrip`) mit `inLanguage`
+  und der Adresse der Sprachversion.
+* **Vorschaubild:** eine Edge-Funktion `/og/routes/<slug>`, Sprache per
+  `?lang=de|ru` (ohne Parameter Englisch). Die Routenseiten unter `/de` und
+  `/ru` hängen den Parameter in `og:image` an.
+* **Rechtstexte** (`/legal/*`) gibt es nur auf Deutsch: unter allen drei
+  Präfixen erreichbar, Canonical aber immer `/de/legal/…`, keine hreflang
+  (`pageMetadata({ legal: true })`). Der Text trägt `lang="de"`.
+* **Sitemap** (`app/sitemap.ts`): jede Seite und Route einmal pro Sprache,
+  jeweils mit allen hreflang-Verweisen (`alternates.languages`).
+  Rechtstexte nur als `/de/legal/…`. Private Seiten fehlen.
+* **robots.txt** (`app/robots.ts`): gesperrt sind `/admin`, `/api/` sowie
+  `/<lang>/profile`, `/<lang>/login`, `/<lang>/reset-password`.
+  `/<lang>/my-trips` und `/<lang>/trip` bleiben erlaubt, damit Google ihr
+  `noindex` sieht.
+* **Cookie-Banner / Google Maps** übernehmen die Sprache der Adresse:
+  Banner über `useLanguage()` (Texte de/en/ru), Maps-JS-API mit
+  `&language=` aus `<html lang>` (`lib/googleMaps.ts`), eingebettete Karte der
+  Routenseite mit `hl=<lang>` (`localizeMapsEmbedUrl`).

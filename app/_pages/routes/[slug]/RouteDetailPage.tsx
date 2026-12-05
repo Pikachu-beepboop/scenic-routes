@@ -10,10 +10,10 @@ import {
   serializeJsonLd,
   type RouteLoadResult,
 } from "../../../../lib/routeSeo";
-import { SITE_NAME } from "../../../../lib/seo";
-import { rootMetadata } from "../../../RootDocument";
+import { OG_LOCALES, SITE_NAME, languageAlternates } from "../../../../lib/seo";
+import { rootMetadataFor } from "../../../RootDocument";
 import { isUuid, routeHref, toQueryString, type SearchParams } from "../../../../lib/routeHref";
-import type { Language } from "../../../../lib/i18n";
+import { LANGUAGES, localePath, translate, type Language } from "../../../../lib/i18n";
 import { OG_ALT, OG_CONTENT_TYPE, OG_SIZE } from "../../../../lib/ogImage";
 
 // Server-Komponente der Route-Detailseite (Issue #34, Block 2; Adresse seit
@@ -46,9 +46,18 @@ async function redirectIdToSlug(
   permanentRedirect(routeHref({ id: result.route.id, slug }, toQueryString(await searchParams, ["slug", "lang"]), lang));
 }
 
-/** Vorschaubild (og:image / twitter:image) – app/og/routes/[slug]/route.tsx. */
-function ogImages(slug: string) {
-  return [{ url: `/og/routes/${encodeURIComponent(slug)}`, alt: OG_ALT, type: OG_CONTENT_TYPE, ...OG_SIZE }];
+/**
+ * Vorschaubild (og:image / twitter:image) – app/og/routes/[slug]/route.tsx.
+ * ?lang=: Routenname/Beschreibung im Bild in der Sprache der Seite (Englisch ohne Parameter).
+ */
+function ogImages(slug: string, lang: Language) {
+  const query = lang === "en" ? "" : `?lang=${lang}`;
+  return [{ url: `/og/routes/${encodeURIComponent(slug)}${query}`, alt: OG_ALT, type: OG_CONTENT_TYPE, ...OG_SIZE }];
+}
+
+/** Canonical auf die eigene Sprachversion + hreflang (de, en, ru, x-default = en). `path` ohne Präfix. */
+function routeAlternates(lang: Language, path: string) {
+  return { canonical: localePath(lang, path), languages: languageAlternates(path) };
 }
 
 async function generateRouteMetadata(lang: Language, { params, searchParams }: PageProps): Promise<Metadata> {
@@ -58,42 +67,44 @@ async function generateRouteMetadata(lang: Language, { params, searchParams }: P
 
   // 404: notFound() in der Seite übernimmt; hier nur ein neutraler Titel.
   if (result.status === "missing") {
-    return { title: "Route not found", robots: { index: false, follow: true } };
+    return { title: translate(lang, "seo.route.notFound"), robots: { index: false, follow: true } };
   }
 
   // Supabase kurz nicht erreichbar: Seite lädt im Browser nach. Canonical
   // trotzdem setzen (nur bei Slug-Adressen), damit keine Duplikate entstehen.
   if (result.status === "error") {
     if (isUuid(slug)) return { robots: { index: false, follow: true } };
-    const fallbackPath = routeHref(slug);
-    const images = ogImages(slug);
+    const alternates = routeAlternates(lang, routeHref(slug));
+    const images = ogImages(slug, lang);
     return {
-      alternates: { canonical: fallbackPath },
-      openGraph: { url: fallbackPath, images },
+      alternates,
+      openGraph: { url: alternates.canonical, images },
       // Wie früher mit twitter-image.tsx: Titel/Beschreibung vom Root-Layout, nur das Bild pro Route.
-      twitter: { ...rootMetadata.twitter, images },
+      twitter: { ...rootMetadataFor(lang).twitter, images },
     };
   }
 
   const path = routePath(result.route);
 
-  const title = routePageTitle(result.route);
-  const description = routeMetaDescription(result.route);
+  const alternates = routeAlternates(lang, path);
+  const title = routePageTitle(result.route, lang);
+  const description = routeMetaDescription(result.route, lang);
   const fullTitle = `${title} | ${SITE_NAME}`;
 
   // og:image / twitter:image: eigenes Vorschaubild pro Route. Bewusst eine
   // einzige Edge-Funktion für alle Sprachen statt opengraph-image.tsx /
   // twitter-image.tsx pro Sprachordner (Größenlimit der Pages Functions).
-  const images = ogImages(typeof result.route.slug === "string" && result.route.slug.trim() ? result.route.slug.trim() : slug);
+  const images = ogImages(typeof result.route.slug === "string" && result.route.slug.trim() ? result.route.slug.trim() : slug, lang);
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates,
     openGraph: {
       type: "article",
       siteName: SITE_NAME,
-      locale: "en_US",
-      url: path,
+      locale: OG_LOCALES[lang],
+      alternateLocale: LANGUAGES.filter((l) => l !== lang).map((l) => OG_LOCALES[l]),
+      url: alternates.canonical,
       title: fullTitle,
       description,
       images,
@@ -121,7 +132,7 @@ async function RouteDetailPage(lang: Language, { params, searchParams }: PagePro
       {row && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(routeJsonLd(row)) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(routeJsonLd(row, lang)) }}
         />
       )}
       {/* key: beim Wechsel zwischen zwei Routen frischen Client-State erzwingen */}

@@ -1,1 +1,4 @@
-export { default, metadata } from "../../_pages/reset-password/layout";
+import { metadataFor } from "../../_pages/reset-password/layout";
+
+export { default } from "../../_pages/reset-password/layout";
+export const metadata = metadataFor("de");

@@ -7,7 +7,9 @@ export const metadata = pageMetadata({
   description:
     "Impressum von Scenic Routes – Anbieterkennzeichnung und Kontaktangaben nach § 5 DDG.",
   path: "/legal/imprint",
-  locale: "de_DE",
+  // Nur auf Deutsch: Canonical unter allen Präfixen auf /de/legal/…, keine hreflang (Issue #40).
+  lang: "de",
+  legal: true,
 });
 
 export default function ImprintPage() {

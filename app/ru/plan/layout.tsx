@@ -1,1 +1,4 @@
-export { default, metadata } from "../../_pages/plan/layout";
+import { metadataFor } from "../../_pages/plan/layout";
+
+export { default } from "../../_pages/plan/layout";
+export const metadata = metadataFor("ru");

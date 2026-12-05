@@ -24,6 +24,7 @@ import { useTheme } from 'next-themes';
 import { useUnit } from '@/app/UnitContext';
 import { useLanguage } from '@/app/LanguageContext';
 import { formatDistance } from '@/lib/formatDistance';
+import { localizeMapsEmbedUrl } from '../../../../lib/googleMaps';
 
 // Client-Teil der Route-Detailseite (Karte, Slideshow, Speichern, Menüs …).
 // Die Route wird serverseitig in ./page.tsx geladen und als `initialRoute`
@@ -1075,7 +1076,7 @@ export default function RouteDetailClient({ initialRoute }: { initialRoute: Rout
                             <div className="ra-map" style={{ height: mapHeight }}>
                                 {route?.['google_maps'] && (
                                     <iframe
-                                        src={route['google_maps']}
+                                        src={localizeMapsEmbedUrl(String(route['google_maps']), currentLang)}
                                         width="100%"
                                         height="100%"
                                         style={{

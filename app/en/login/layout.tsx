@@ -1,1 +1,4 @@
-export { default, metadata } from "../../_pages/login/layout";
+import { metadataFor } from "../../_pages/login/layout";
+
+export { default } from "../../_pages/login/layout";
+export const metadata = metadataFor("en");
