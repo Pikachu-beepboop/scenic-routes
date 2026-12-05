@@ -11,8 +11,8 @@
 // allen anderen Seiten, inkl. Admin Panel für Admins. Das Hamburger-Menü
 // bleibt hier und bekommt ebenfalls den Admin-Link.
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/lib/i18n/navigation";
+import { useRouter } from "@/lib/i18n/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Menu,

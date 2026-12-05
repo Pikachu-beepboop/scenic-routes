@@ -23,7 +23,7 @@
 // interpoliert — dieselbe Konvention wie im restlichen Projekt, und es bleibt
 // beim bestehenden CSS-Variablensystem (--bg3, --gold, --cream, …).
 
-import Link from "next/link";
+import Link from "@/lib/i18n/navigation";
 import type { ReactNode } from "react";
 import { Clock, Navigation, Star, Heart, ArrowRight, MapPin, Check, Plus } from "lucide-react";
 import { useLanguage } from "../LanguageContext";

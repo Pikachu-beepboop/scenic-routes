@@ -11,7 +11,7 @@
 // - CSS: alle Selektoren mit .srf präfixiert, damit globale Resets wie
 //   `.pg button`, `.pp *` oder `.pp button` die Footer-Stile nicht überschreiben.
 
-import Link from "next/link";
+import Link from "@/lib/i18n/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, Globe } from "lucide-react";
 // GEÄNDERT: derselbe Theme-Switch wie im Profil-Dropdown (UserMenu)

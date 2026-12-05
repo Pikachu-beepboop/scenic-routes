@@ -148,3 +148,28 @@ vorgerendert werden (z. B. `generateStaticParams()` ueber alle Routen-IDs).
   explizit in `ROUTE_COLUMNS` (/plan) und `TRIP_SELECT` (lib/trips.ts)).
 * **Intern** bleiben die IDs unveraendert: `saved_routes`, `trip_stops` usw.
   speichern weiter `route_id`; die Detailseite speichert per `route.id`.
+
+## Sprach-Präfix: `/de`, `/en`, `/ru` (Issue #40)
+
+* **Ordner:** alle Seiten unter `app/[lang]/…`, Root-Layout
+  `app/[lang]/layout.tsx` (`<html lang>` aus der Adresse,
+  `generateStaticParams` → de/en/ru, `dynamicParams = false` → andere Werte 404).
+  `/admin` hat ein eigenes Root-Layout (`app/admin/layout.tsx`, englisch);
+  beide nutzen `app/RootDocument.tsx`. `/routes/[slug]` und
+  `/routedetail/[id]` setzen `dynamicParams = true` und bleiben Edge-Runtime.
+* **Weiterleitung:** `middleware.ts` (bewusst nicht `proxy.ts`: der laeuft in
+  Next.js 16 immer in Node.js, Cloudflare Pages kann nur Edge). Adressen ohne
+  Präfix → 307 auf `/<lang>/…`, Query bleibt. Sprache: Cookie `lang` →
+  `Accept-Language` → `en`. Adressen mit Präfix, `/admin`, `/api`, `/_next`,
+  `/og`, `sitemap.xml`, `robots.txt` und Dateien laufen gar nicht durch die
+  Middleware – also nie eine automatische Umleitung in eine andere Sprache.
+* **Alte Adresse** `/routedetail/<id>` → Middleware → `/<lang>/routedetail/<id>`
+  → 308 `/<lang>/routes/<slug>`.
+* **Links:** interne Pfade ohne Präfix schreiben (`"/explore"`,
+  `routeHref(route)`), `Link` / `useRouter` / `usePathname` aus
+  `lib/i18n/navigation.tsx` setzen bzw. entfernen den Präfix. Server-Code:
+  `localePath(lang, path)` bzw. `routeHref(route, query, lang)`.
+  `prefetch={false}` bei Routen-Links bleibt Pflicht.
+* **Sprachwechsel:** `setLang()` setzt das Cookie `lang` (1 Jahr) und wechselt
+  auf dieselbe Seite in der anderen Sprache. Alte localStorage-Einstellung
+  `language` wird einmalig ins Cookie übernommen.

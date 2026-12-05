@@ -22,3 +22,30 @@ export type Dictionary = Record<TranslationKey, string>;
 export type Language = "en" | "de" | "ru";
 
 export const dictionaries: Record<Language, Dictionary> = { en, de, ru };
+
+// ==================== Sprach-Adressen (Issue #40) ====================
+// Jede Seite liegt unter /<lang>/… (app/[lang]/…). Englisch ist Standard.
+
+export const LANGUAGES = ["de", "en", "ru"] as const satisfies readonly Language[];
+export const DEFAULT_LANGUAGE: Language = "en";
+
+export function isLanguage(value: unknown): value is Language {
+  return typeof value === "string" && (LANGUAGES as readonly string[]).includes(value);
+}
+
+/** Übersetzung ohne React (Server-Komponenten, generateMetadata). Gleiche
+ *  Texte und gleicher Fallback (Englisch) wie t() im LanguageContext. */
+export function translate(lang: Language, key: TranslationKey): string {
+  return dictionaries[lang]?.[key] ?? dictionaries.en[key] ?? key;
+}
+
+export {
+  LANG_COOKIE,
+  LANG_COOKIE_MAX_AGE,
+  localePath,
+  switchLocalePath,
+  stripLocale,
+  localeFromPath,
+  isUnlocalizedPath,
+  pickLanguage,
+} from "./paths";

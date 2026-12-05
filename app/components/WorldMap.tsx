@@ -12,7 +12,7 @@
 // Die Punkte sitzen auf den echten Koordinaten (Spalten latitude/longitude).
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/i18n/navigation";
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from "react-simple-maps";
 import { supabasePublic, safeQuery } from "../../lib/supabase";
 import { routeHref } from "../../lib/routeHref";

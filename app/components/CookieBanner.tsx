@@ -4,13 +4,13 @@
 //
 // Zeigt den Cookie-Banner nur beim ersten Besuch (bzw. solange keine
 // Entscheidung vorliegt). Einbindung: einmal ganz oben/unten im
-// Root-Layout (app/layout.tsx), damit er auf allen Seiten erscheint.
+// Root-Layout (app/RootDocument.tsx), damit er auf allen Seiten erscheint.
 //
 // WICHTIG: Passe die Import-Pfade ("../lib/supabase", "./LanguageContext")
 // an den tatsächlichen Ort dieser Datei in deinem Projekt an.
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/i18n/navigation";
 import { Check, X, Settings, ShieldCheck, MapPin, Mountain } from "lucide-react";
 import { useAuth } from "../../lib/useAuth";
 import { useLanguage } from "../LanguageContext";
@@ -143,7 +143,7 @@ export default function CookieBanner() {
 
         <p className="cc-body">
           {t.body}{" "}
-          <Link href="/datenschutz" className="cc-link">
+          <Link href="/legal/privacy" className="cc-link">
             {t.privacyLink}
           </Link>
         </p>
@@ -232,9 +232,9 @@ export default function CookieBanner() {
         )}
 
         <div className="cc-footer">
-          <Link href="/datenschutz">{t.privacy}</Link>
+          <Link href="/legal/privacy">{t.privacy}</Link>
           <span className="cc-footer-sep">|</span>
-          <Link href="/impressum">{t.imprint}</Link>
+          <Link href="/legal/imprint">{t.imprint}</Link>
         </div>
       </div>
 

@@ -7,8 +7,8 @@
 // <UserMenu /> einsetzen muss.
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/lib/i18n/navigation";
+import { useRouter } from "@/lib/i18n/navigation";
 import { User as UserIcon, Map as MapIcon, Compass, Navigation, ShieldCheck, LogOut } from "lucide-react";
 import { supabase, safeQuery } from "../../lib/supabase";
 import { useAuth, signOutSafe } from "../../lib/useAuth";
