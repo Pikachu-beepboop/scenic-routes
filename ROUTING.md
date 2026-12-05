@@ -148,3 +148,58 @@ vorgerendert werden (z. B. `generateStaticParams()` ueber alle Routen-IDs).
   explizit in `ROUTE_COLUMNS` (/plan) und `TRIP_SELECT` (lib/trips.ts)).
 * **Intern** bleiben die IDs unveraendert: `saved_routes`, `trip_stops` usw.
   speichern weiter `route_id`; die Detailseite speichert per `route.id`.
+
+## Sprach-Präfix: `/de`, `/en`, `/ru` (Issue #40)
+
+* **Ordner:** feste Sprachordner `app/de`, `app/en`, `app/ru` – **kein**
+  dynamisches `[lang]`-Segment. Jeder Sprachordner hat ein eigenes Root-Layout
+  (`app/<lang>/layout.tsx`, `<html lang="…">`); `/admin` hat ein eigenes
+  (`app/admin/layout.tsx`, englisch). Alle nutzen `app/RootDocument.tsx`.
+* **Seiten-Code nur einmal:** in `app/_pages/…` (privater Ordner, kein
+  Routing). Die Dateien in `app/<lang>/…` sind dünne Wrapper, z. B.
+  `export { default } from "../../_pages/explore/page";` bzw.
+  `export { default, metadata } from "../../_pages/explore/layout";`.
+  **Neue Seite:** Code in `app/_pages/<seite>/` anlegen und in allen drei
+  Sprachordnern denselben Wrapper ergänzen.
+* **Statisch vs. Edge:** Die normalen Seiten haben weder `runtime = "edge"`
+  noch `generateStaticParams` – Next.js rendert sie beim Build als statisches
+  HTML vor, next-on-pages liefert sie als Dateien aus (keine Function).
+  Edge-Funktionen gibt es nur für:
+  `app/<lang>/routes/[slug]/page.tsx` (Wrapper um
+  `app/_pages/routes/[slug]/RouteDetailPage.tsx`, `routeDetailPage("<lang>")`),
+  `app/og/routes/[slug]/route.tsx` (Vorschaubild, eine Funktion für alle
+  Sprachen), `app/api/*` und `app/sitemap.ts`.
+* **Warum so (Größenlimit):** next-on-pages bündelt jede Edge-Route einzeln
+  (ca. 0,5–2,3 MB pro Funktion), Cloudflare erlaubt insgesamt 25 MiB. Mit
+  `runtime = "edge"` für alles unter `[lang]` waren es 21 Funktionen / 37 MB.
+  Deshalb: kein `opengraph-image.tsx` / `twitter-image.tsx` pro Sprachordner
+  (og:image/twitter:image setzt `generateMetadata` auf `/og/routes/<slug>`),
+  und `/<lang>/routedetail/<uuid>` ist eine statische Umleitung in
+  `next.config.ts` statt einer Seite. **Vor jeder neuen Edge-Route prüfen**,
+  ob sie wirklich nötig ist (Build Summary von
+  `npx @cloudflare/next-on-pages@1.13.16`).
+* **Prefetch:** Die statischen Seiten haben wieder Prefetch-Payloads, `Link`
+  aus `lib/i18n/navigation.tsx` verhält sich wie `next/link`.
+  `prefetch={false}` bei Routen-Links bleibt Pflicht.
+* **Sprachwechsel lädt die Seite neu:** /de → /en wechselt das Root-Layout,
+  Next.js macht dabei eine vollständige Navigation statt eines
+  Client-Übergangs.
+* **Weiterleitung:** `middleware.ts` (bewusst nicht `proxy.ts`: der laeuft in
+  Next.js 16 immer in Node.js, Cloudflare Pages kann nur Edge). Adressen ohne
+  Präfix → 307 auf `/<lang>/…`, Query bleibt. Sprache: Cookie `lang` →
+  `Accept-Language` → `en`. Adressen mit Präfix, `/admin`, `/api`, `/_next`,
+  `/og`, `sitemap.xml`, `robots.txt` und Dateien laufen gar nicht durch die
+  Middleware – also nie eine automatische Umleitung in eine andere Sprache.
+* **Alte Adresse** `/routedetail/<uuid>` → Middleware → 307
+  `/<lang>/routes/<uuid>` → 308 `/<lang>/routes/<slug>`.
+  `/<lang>/routedetail/<uuid>` → 308 (`redirects()` in `next.config.ts`) →
+  `/<lang>/routes/<uuid>` → 308 `/<lang>/routes/<slug>`. Query bleibt jeweils
+  erhalten, unbekannte ID → 404.
+* **Links:** interne Pfade ohne Präfix schreiben (`"/explore"`,
+  `routeHref(route)`), `Link` / `useRouter` / `usePathname` aus
+  `lib/i18n/navigation.tsx` setzen bzw. entfernen den Präfix. Server-Code:
+  `localePath(lang, path)` bzw. `routeHref(route, query, lang)`.
+  `prefetch={false}` bei Routen-Links bleibt Pflicht.
+* **Sprachwechsel:** `setLang()` setzt das Cookie `lang` (1 Jahr) und wechselt
+  auf dieselbe Seite in der anderen Sprache. Alte localStorage-Einstellung
+  `language` wird einmalig ins Cookie übernommen.

@@ -12,7 +12,7 @@
 // Cookie-Banner und die Profile-Seite, damit alle drei Stellen synchron sind.
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/lib/i18n/navigation";
 import { Map as MapIcon, Settings2 } from "lucide-react";
 // GEÄNDERT: vorher "@/lib/useAuth" und "@/lib/cookieConsent" (Pfad-Alias).
 // Jede andere Datei im Projekt importiert lib/supabase.ts (und alles, was

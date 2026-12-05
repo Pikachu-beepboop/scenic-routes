@@ -7,7 +7,7 @@
 // (Fotos echter Routen, Favoriten aus FEATURED_ROUTE_IDS) · 3 fertiger Trip mit Tagen und Stopps.
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import Link from "next/link";
+import Link from "@/lib/i18n/navigation";
 import { ArrowRight } from "lucide-react";
 import { supabasePublic, safeQuery } from "../../lib/supabase";
 import { useLanguage } from "../LanguageContext";

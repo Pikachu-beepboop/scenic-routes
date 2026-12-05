@@ -17,7 +17,7 @@ export const SITE_DESCRIPTION =
 // statt app/opengraph-image.tsx: ein generiertes Root-Bild würde in die
 // Edge-Runtime von /routes/[slug] mitgebündelt und dort am fehlenden
 // node:fs scheitern. Routen haben ein eigenes, generiertes Bild:
-// app/routes/[slug]/opengraph-image.tsx
+// app/og/routes/[slug]/route.tsx
 export const DEFAULT_OG_IMAGE = {
   url: "/og/scenic_routes_og.jpg",
   width: 1200,

@@ -5,16 +5,25 @@
 // /routes/<id> verlinkt – die Seite leitet dann per 308 auf den Slug um.
 //
 // Links auf Routenseiten bekommen weiterhin prefetch={false} (siehe ROUTING.md).
+//
+// Sprach-Präfix (Issue #40): Ohne `lang` liefert routeHref den internen Pfad
+// /routes/<slug> – <Link> und useRouter() aus lib/i18n/navigation.tsx setzen
+// den Präfix der aktuellen Sprache davor. Mit `lang` (Server-Code,
+// Umleitungen) kommt die fertige Adresse /<lang>/routes/<slug> zurück.
+
+import { localePath } from "./i18n/paths";
+import type { Language } from "./i18n";
 
 export type RouteHrefInput = { id: string; slug?: string | null };
 
-export function routeHref(route: RouteHrefInput | string, query?: string): string {
+export function routeHref(route: RouteHrefInput | string, query?: string, lang?: Language): string {
   const key =
     typeof route === "string"
       ? route
       : (typeof route.slug === "string" && route.slug.trim()) || route.id;
   const suffix = query ? (query.startsWith("?") ? query : `?${query}`) : "";
-  return `/routes/${encodeURIComponent(key)}${suffix}`;
+  const path = `/routes/${encodeURIComponent(key)}${suffix}`;
+  return lang ? localePath(lang, path) : path;
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo, Fragment } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { supabase, getSessionSafe } from '../../lib/supabase';
 import { signOutSafe } from '../../lib/useAuth';
 // NEU: Admin-Prüfung über Supabase-Funktion is_admin()
@@ -11,6 +10,13 @@ import { checkIsAdmin } from '../../lib/useIsAdmin';
 import ContactMessagesTab, { useNewMessageCount } from './ContactMessagesTab';
 // NEU: Tab für die Hintergrundbilder der Explore-Seite
 import ExploreHeroTab from './ExploreHeroTab';
+
+// /admin hat keinen Sprach-Präfix und ein eigenes Root-Layout (Issue #40).
+// Wege zurück auf die Seite laden deshalb neu ("/" bzw. "/login…" ohne
+// Präfix) – die Middleware leitet auf die Sprache des Besuchers weiter.
+function leaveAdmin(path: string) {
+  window.location.replace(path);
+}
 import * as XLSX from 'xlsx';
 
 // ---------- Auth ----------
@@ -274,7 +280,7 @@ export default function AdminPage() {
       // Nicht-Admins gehen zur Startseite – sonst entsteht eine Endlosschleife
       // /admin → /login → (Login) → /admin → /login …
       if (!allowed) {
-        router.replace(session?.user ? '/' : '/login?redirect=/admin');
+        leaveAdmin(session?.user ? '/' : '/login?redirect=/admin');
       }
     }
 
@@ -291,7 +297,7 @@ export default function AdminPage() {
         setIsAuthorized(allowed);
         // GEÄNDERT: wie oben – eingeloggte Nicht-Admins zur Startseite, nicht zurück zum Login
         if (!allowed) {
-          router.replace(session?.user ? '/' : '/login?redirect=/admin');
+          leaveAdmin(session?.user ? '/' : '/login?redirect=/admin');
         }
       }, 0);
     });
@@ -986,11 +992,11 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-white">
       <nav className="flex justify-between items-center px-12 py-5 border-b border-gray-100">
-        <Link href="/">
+        <a href="/">
           <div className="text-2xl font-black leading-[0.8] tracking-tighter text-black">
             Scenic <br /> <span className="ml-4">Routes</span>
           </div>
-        </Link>
+        </a>
         <span className="text-xs font-bold uppercase tracking-widest text-gray-400">Admin Panel</span>
         {onlineAdmins.length > 0 && (
   <span className="flex items-center gap-2 text-xs text-gray-400">
@@ -1002,12 +1008,12 @@ export default function AdminPage() {
 )}
         <div className="flex items-center gap-4">
           <button
-            onClick={async () => { await signOutSafe(); router.push('/login'); }}
+            onClick={async () => { await signOutSafe(); leaveAdmin('/login'); }}
             className="text-sm text-gray-500 hover:text-black transition"
           >
             Sign out
           </button>
-          <Link href="/" className="text-sm text-gray-500 hover:text-black transition">← Back to site</Link>
+          <a href="/" className="text-sm text-gray-500 hover:text-black transition">← Back to site</a>
         </div>
       </nav>
 

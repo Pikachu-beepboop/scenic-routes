@@ -1,12 +1,13 @@
 import { ImageResponse } from "next/og";
 
 // Gemeinsames Layout für die Open-Graph-/Twitter-Vorschaubilder (1200×630).
-// Wird von app/routes/[slug]/opengraph-image.tsx genutzt; das Standardbild
+// Wird von app/og/routes/[slug]/route.tsx genutzt; das Standardbild
 // public/og/scenic_routes_og.jpg wurde einmalig mit demselben Layout erzeugt.
 // Farben aus dem Scenic-Routes-Design (app/page.tsx: --bg, --gold, --cream).
 
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
+export const OG_ALT = "Scenic Routes – route preview";
 
 const BG = "#0c0b09";
 const GOLD = "#C9A86A";
