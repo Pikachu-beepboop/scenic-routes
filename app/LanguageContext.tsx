@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
-import { translations, type TranslationKey } from "@/lib/translations";
+import { dictionaries, type Language, type TranslationKey } from "@/lib/i18n";
 
-export type Language = "en" | "de" | "ru";
+export type { Language };
 
 interface LanguageContextValue {
   lang: Language;
@@ -16,7 +16,7 @@ interface LanguageContextValue {
 const LanguageContext = createContext<LanguageContextValue>({
   lang: "en",
   setLang: () => {},
-  t: (key) => translations[key]?.en ?? key,
+  t: (key) => dictionaries.en[key] ?? key,
 });
 
 const STORAGE_KEY = "language";
@@ -39,7 +39,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const t = (key: TranslationKey) => translations[key]?.[lang] ?? translations[key]?.en ?? key;
+  const t = (key: TranslationKey) => dictionaries[lang]?.[key] ?? dictionaries.en[key] ?? key;
 
   return (
     <LanguageContext.Provider value={{ lang, setLang, t }}>

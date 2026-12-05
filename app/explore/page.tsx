@@ -12,8 +12,8 @@ import { ThemeSwitch } from "../components/ThemeSwitch";
 import SiteFooter from "../components/SiteFooter";
 import UserMenu from "../components/UserMenu";
 import { useLanguage } from "../LanguageContext";
-// NEU: Typ der Übersetzungs-Keys (Texte der Explore-Seite kommen aus lib/translations.ts)
-import type { TranslationKey } from "../../lib/translations";
+// NEU: Typ der Übersetzungs-Keys (Texte der Explore-Seite kommen aus lib/i18n)
+import type { TranslationKey } from "../../lib/i18n";
 // Die Routenkarte ist jetzt eine eigene Komponente — /plan nutzt exakt dieselbe.
 import RouteCard, { ROUTE_CARD_STYLES } from "../components/RouteCard";
 import {
@@ -127,7 +127,7 @@ const TIME_CAP = 480; // ab 8 Std. zählt alles zur letzten Stufe "8 Std.+"
 
 type SortKey = "popular" | "name" | "short" | "long";
 
-// GEÄNDERT: Die Texte der Explore-Seite stehen jetzt in lib/translations.ts
+// GEÄNDERT: Die Texte der Explore-Seite stehen jetzt in lib/i18n
 // (Keys "explore.xp.<name>"), statt hier direkt in der Datei.
 // tx.<name> funktioniert im Code weiter wie vorher.
 const XP_KEYS = [
@@ -171,7 +171,7 @@ function ExplorePageInner() {
   const { theme } = useTheme();
   // GEÄNDERT: setLang wurde nur vom alten Footer gebraucht
   const { t, lang } = useLanguage();
-  // GEÄNDERT: Texte aus lib/translations.ts (vorher XP_TEXT in dieser Datei)
+  // GEÄNDERT: Texte aus lib/i18n (vorher XP_TEXT in dieser Datei)
   const tx = {
     ...(Object.fromEntries(XP_KEYS.map((k) => [k, t(`explore.xp.${k}` as TranslationKey)])) as Record<(typeof XP_KEYS)[number], string>),
     months: t("explore.xp.months").split(","),

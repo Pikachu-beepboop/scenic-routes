@@ -55,7 +55,7 @@ import "../profile/profile.css";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 // Texte für die "Routen ergänzen"-Links. Lokal statt in
-// lib/translations, gleiches Muster wie GoogleMapsGate — kann später in die
+// lib/i18n, gleiches Muster wie GoogleMapsGate — kann später in die
 // zentrale Übersetzungsdatei wandern.
 const ADD_TEXT = {
   de: { findRoutes: "Passende Routen finden", addRoutes: "Routen hinzufügen" },

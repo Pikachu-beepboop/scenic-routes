@@ -55,7 +55,7 @@ function localizedRouteText(route: RouteCardRoute, field: string, lang: string):
 
 type RouteCardProps = {
   route: RouteCardRoute;
-  /** Beschriftung des "View Route"-Links (kommt aus translations.ts). */
+  /** Beschriftung des "View Route"-Links (kommt aus lib/i18n). */
   viewRouteLabel: string;
   /** Bild, das bei einem 404 eingesetzt wird — je Seite unterschiedlich. */
   fallbackImage?: string;
