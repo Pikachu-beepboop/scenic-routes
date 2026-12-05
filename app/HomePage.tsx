@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { supabase, supabasePublic, safeQuery, withTimeout } from "../lib/supabase";
+import { routeHref } from "../lib/routeHref";
 import { useAuth, signOutSafe } from "../lib/useAuth";
 // NEU: Admin-Prüfung über Supabase-Funktion is_admin()
 import { useIsAdmin } from "../lib/useIsAdmin";
@@ -117,6 +118,7 @@ const FEATURES = [
 
 type Route = {
   id: string;
+  slug?: string | null;
   title: string;
   country: string;
   distance_km?: number;
@@ -268,7 +270,7 @@ function PopularCarousel({ routes }: { routes: Route[] }) {
 
           <Link
             key={route.id}
-            href={`/routedetail/${route.id}`}
+            href={routeHref(route)}
             prefetch={false}
             className={`popular-card slide-${slideDirection}`}
             onClick={handleCardClick}

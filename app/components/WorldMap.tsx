@@ -15,6 +15,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import Link from "next/link";
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from "react-simple-maps";
 import { supabasePublic, safeQuery } from "../../lib/supabase";
+import { routeHref } from "../../lib/routeHref";
 import { useTheme } from "next-themes";
 import { useLanguage } from "../LanguageContext";
 
@@ -100,6 +101,7 @@ function thinMarkers(markers: MapRoute[], order: string[]): MapRoute[] {
 
 type MapRoute = {
   id: string;
+  slug?: string | null;
   title: string;
   country: string;
   latitude: number;
@@ -157,6 +159,7 @@ function toMapRoute(row: Record<string, unknown>, lang: string): MapRoute | null
   if (lat === null || lng === null) return null;
   return {
     id: String(row.id),
+    slug: typeof row.slug === "string" ? row.slug : null,
     title: localized(row, "title", lang) || String(row.title ?? ""),
     country: typeof row.country === "string" ? row.country : "",
     latitude: lat,
@@ -680,7 +683,7 @@ export default function WorldMap() {
           onMouseEnter={() => setHovering(true)}
           onMouseLeave={() => setHovering(false)}
         >
-          <Link href={`/routedetail/${shown.id}`} prefetch={false} className="wm-card-img" aria-label={shown.title}>
+          <Link href={routeHref(shown)} prefetch={false} className="wm-card-img" aria-label={shown.title}>
             {prevImg && <img src={prevImg} alt="" aria-hidden="true" />}
             <img
               key={shown.id}
@@ -702,7 +705,7 @@ export default function WorldMap() {
                 <button type="button" onClick={() => step(-1)} aria-label={tx.prev}>‹</button>
                 <button type="button" onClick={() => step(1)} aria-label={tx.next}>›</button>
               </div>
-              <Link href={`/routedetail/${shown.id}`} prefetch={false} className="wm-view">
+              <Link href={routeHref(shown)} prefetch={false} className="wm-view">
                 {tx.view} →
               </Link>
             </div>

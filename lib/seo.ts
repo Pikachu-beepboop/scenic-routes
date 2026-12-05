@@ -15,9 +15,9 @@ export const SITE_DESCRIPTION =
 
 // Standard-Vorschaubild (1200×630, JPEG, ~90 KB). Bewusst eine statische Datei
 // statt app/opengraph-image.tsx: ein generiertes Root-Bild würde in die
-// Edge-Runtime von /routedetail/[id] mitgebündelt und dort am fehlenden
+// Edge-Runtime von /routes/[slug] mitgebündelt und dort am fehlenden
 // node:fs scheitern. Routen haben ein eigenes, generiertes Bild:
-// app/routedetail/[id]/opengraph-image.tsx
+// app/routes/[slug]/opengraph-image.tsx
 export const DEFAULT_OG_IMAGE = {
   url: "/og/scenic_routes_og.jpg",
   width: 1200,

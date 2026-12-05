@@ -1,5 +1,11 @@
 # Routing & Prefetching auf Cloudflare Pages
 
+> **Stand seit Issue #37:** Routenseiten liegen unter **`/routes/<slug>`**
+> (`app/routes/[slug]/`), nicht mehr unter `/routedetail/<id>`. Die Abschnitte
+> unten beschreiben die Historie mit den alten Pfaden; alles dort Gesagte zum
+> Prefetching gilt fuer `/routes/[slug]` unveraendert. Siehe
+> [Sprechende URLs](#sprechende-urls-routesslug-issue-37) am Ende.
+
 ## Symptom
 
 Auf `/explore` (und ueberall sonst, wo Route-Karten stehen) tauchten in der
@@ -95,8 +101,9 @@ liegt trotzdem **nicht** unter `/trip/[id]`, sondern unter `/trip?id=<uuid>`:
 
 ## Regel fuer neue Links
 
-Jeder neue `<Link href={"/routedetail/…"}>` bekommt `prefetch={false}`. Sonst
-kommen die Konsolen-404er zurueck.
+Jeder neue Link auf eine Routenseite (`<Link href={routeHref(route)}>`, frueher
+`/routedetail/…`) bekommt `prefetch={false}`. Sonst kommen die Konsolen-404er
+zurueck.
 
 ## Nachtrag: Detailseite wird serverseitig gerendert (Issue #34)
 
@@ -114,3 +121,30 @@ pro Request gerendert. Es gibt also nach wie vor kein vorgerendertes
 Prefetch-Artefakt, ein Hintergrund-Prefetch wuerde auf Cloudflare Pages
 weiterhin im 404 landen. Die Regel faellt erst weg, wenn die Detailseiten
 vorgerendert werden (z. B. `generateStaticParams()` ueber alle Routen-IDs).
+
+## Sprechende URLs: `/routes/<slug>` (Issue #37)
+
+* **Adresse:** `/routes/<slug>`, z. B. `/routes/road-to-hana`. Der Slug steht
+  in der Spalte `routes.slug` (unique, not null) und wird **einmal** erzeugt –
+  aendert sich ein Titel spaeter, bleibt die Adresse gleich. Quelle ist
+  `title_en` (Fallback `title`); bei Duplikaten wird das Land angehaengt
+  (`road-to-hana-usa`), danach `-2`, `-3`, ….
+  Migration: `supabase/migrations/20261205200000_routes_slug.sql` (Funktion
+  `public.slugify`, Trigger `routes_set_slug` fuer neue Routen / leeren Slug).
+* **Seite:** `app/routes/[slug]/` (page.tsx, RouteDetailClient.tsx,
+  opengraph-image.tsx, twitter-image.tsx), weiterhin Edge-Runtime ohne
+  `generateStaticParams()` → **`prefetch={false}` bleibt Pflicht.**
+* **Laden:** `loadRoute(key)` in `lib/routeSeo.ts` sucht per `slug`; ist der
+  Parameter eine UUID, per `id` – und die Seite leitet dann mit
+  `permanentRedirect` (308) auf `/routes/<slug>` um, Query-Parameter (z. B.
+  `?from=…`) bleiben erhalten. Unbekannter Slug/ID → `notFound()` (404).
+* **Canonical / og:url / JSON-LD** zeigen auf `/routes/<slug>`.
+* **Alte Adresse:** `app/routedetail/[id]/page.tsx` ist nur noch eine
+  Umleitung `/routedetail/<id>` → 308 `/routes/<slug>` (inkl. Query),
+  unbekannte ID → 404.
+* **Links:** immer `routeHref(route)` aus `lib/routeHref.ts`
+  (`/routes/<slug>`, ohne Slug `/routes/<id>` → Umleitung). Daten, aus denen
+  Links gebaut werden, muessen deshalb `slug` mitladen (`select("*")`, bzw.
+  explizit in `ROUTE_COLUMNS` (/plan) und `TRIP_SELECT` (lib/trips.ts)).
+* **Intern** bleiben die IDs unveraendert: `saved_routes`, `trip_stops` usw.
+  speichern weiter `route_id`; die Detailseite speichert per `route.id`.

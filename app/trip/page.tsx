@@ -35,6 +35,7 @@ import { computeDirections, loadGoogleMaps, overviewPathToLngLat } from "../../l
 import { useLanguage } from "../LanguageContext";
 import { useUnit } from "../UnitContext";
 import { useAuth } from "../../lib/useAuth";
+import { routeHref } from "../../lib/routeHref";
 import { formatDistance } from "@/lib/formatDistance";
 import {
   addTripDay,
@@ -1119,7 +1120,7 @@ function TripBuilder() {
                       <div className="tv-stops">
                         {day.stops.map((stop, stopIndex) => {
                           const name = localizedTitle(stop.route, lang);
-                          const detailHref = `/routedetail/${stop.routeId}?from=${encodeURIComponent(`/trip?id=${tripId}${fromBuilder ? "&from=builder" : ""}`)}`;
+                          const detailHref = routeHref({ id: stop.routeId, slug: stop.route?.slug }, `from=${encodeURIComponent(`/trip?id=${tripId}${fromBuilder ? "&from=builder" : ""}`)}`);
                           return (
                             <div
                               key={stop.id}

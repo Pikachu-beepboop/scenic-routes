@@ -1,88 +1,47 @@
-import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import RouteDetailClient, { type Route } from "./RouteDetailClient";
-import {
-  loadRoute,
-  routeJsonLd,
-  routeMetaDescription,
-  routePageTitle,
-  routePath,
-  serializeJsonLd,
-} from "../../../lib/routeSeo";
-import { SITE_NAME } from "../../../lib/seo";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { supabasePublic, withTimeout } from "../../../lib/supabase";
+import { isUuid, routeHref, toQueryString, type SearchParams } from "../../../lib/routeHref";
 
-// Server-Komponente der Route-Detailseite (Issue #34, Block 2):
-// lädt die Route aus Supabase, liefert Metadaten + JSON-LD und rendert die
-// bisherige Seite (RouteDetailClient) mit den Daten vor – Beschreibung,
-// Kapitel und Highlights stehen damit im ausgelieferten HTML.
-//
-// Weiterhin die einzige dynamisch gerenderte Route der App: Cloudflare Pages
-// verlangt dafür die Edge-Runtime, und es gibt keinen Prefetch-Payload ->
-// Links hierher bleiben bei prefetch={false}. Hintergrund: ROUTING.md
+// Alte Adresse /routedetail/<id> (bis Issue #37). Leitet dauerhaft (308) auf
+// /routes/<slug> um und behält Query-Parameter (z. B. ?from=…), damit alte
+// Links, Lesezeichen und geteilte Links weiter funktionieren.
+// Unbekannte ID -> 404. Neue Links zeigen nie hierher (siehe lib/routeHref.ts).
 export const runtime = "edge";
 
-type PageProps = { params: Promise<{ id: string }> };
+type PageProps = { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> };
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export default async function LegacyRouteDetailRedirect({ params, searchParams }: PageProps) {
   const { id } = await params;
-  const result = await loadRoute(id);
-  const path = routePath(id);
+  if (!isUuid(id)) notFound();
 
-  // 404: notFound() in der Seite übernimmt; hier nur ein neutraler Titel.
-  if (result.status === "missing") {
-    return { title: "Route not found", robots: { index: false, follow: true } };
+  // notFound()/redirect() werfen intern – deshalb erst nach dem try/catch.
+  let slug: string | null = null;
+  let missing = false;
+  let failed = false;
+  try {
+    const { data, error } = await withTimeout(
+      supabasePublic.from("routes").select("id, slug").eq("id", id).maybeSingle(),
+      10000
+    );
+    if (error) {
+      console.error("routedetail redirect: lookup failed:", error);
+      failed = true;
+    } else if (!data) {
+      missing = true;
+    } else {
+      slug = (data as { slug?: string | null }).slug ?? null;
+    }
+  } catch (err) {
+    console.error("routedetail redirect: lookup failed:", err);
+    failed = true;
   }
 
-  // Supabase kurz nicht erreichbar: Seite lädt im Browser nach. Canonical
-  // trotzdem setzen, damit keine Duplikate entstehen.
-  if (result.status === "error") {
-    return { alternates: { canonical: path }, openGraph: { url: path } };
-  }
+  if (missing) notFound();
 
-  const title = routePageTitle(result.route);
-  const description = routeMetaDescription(result.route);
-  const fullTitle = `${title} | ${SITE_NAME}`;
-
-  // og:image / twitter:image kommen automatisch aus opengraph-image.tsx bzw.
-  // twitter-image.tsx in diesem Ordner.
-  return {
-    title,
-    description,
-    alternates: { canonical: path },
-    openGraph: {
-      type: "article",
-      siteName: SITE_NAME,
-      locale: "en_US",
-      url: path,
-      title: fullTitle,
-      description,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: fullTitle,
-      description,
-    },
-  };
-}
-
-export default async function RouteDetailPage({ params }: PageProps) {
-  const { id } = await params;
-  const result = await loadRoute(id);
-
-  if (result.status === "missing") notFound();
-
-  const row = result.status === "ok" ? result.route : null;
-
-  return (
-    <>
-      {row && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(routeJsonLd(row)) }}
-        />
-      )}
-      {/* key: beim Wechsel zwischen zwei Routen frischen Client-State erzwingen */}
-      <RouteDetailClient key={id} initialRoute={row as Route | null} />
-    </>
-  );
+  // Supabase nicht erreichbar (oder Slug fehlt noch): vorübergehend auf
+  // /routes/<id> weiterleiten – die Seite dort lädt notfalls im Browser nach
+  // und leitet selbst auf den Slug um.
+  const query = toQueryString(await searchParams, ["id"]);
+  if (failed || !slug) redirect(routeHref(id, query));
+  permanentRedirect(routeHref({ id, slug }, query));
 }

@@ -29,9 +29,11 @@ import { Clock, Navigation, Star, Heart, ArrowRight, MapPin, Check, Plus } from 
 import { useLanguage } from "../LanguageContext";
 import { useUnit } from "../UnitContext";
 import { formatDistance } from "@/lib/formatDistance";
+import { routeHref } from "../../lib/routeHref";
 
 export type RouteCardRoute = {
   id: string;
+  slug?: string | null;
   title?: string | null;
   country?: string | null;
   distance_km?: number | null;
@@ -85,7 +87,7 @@ type RouteCardProps = {
   badgeMuted?: boolean;
 
   /**
-   * NEU: Ziel des "View Route"-Links. Standard ist /routedetail/<id>; der
+   * NEU: Ziel des "View Route"-Links. Standard ist /routes/<slug> (routeHref); der
    * Route Planner hängt ?from=<Planner-Adresse> an, damit die Detailseite
    * dorthin zurückführt.
    */
@@ -117,7 +119,7 @@ export default function RouteCard({
   const { unit } = useUnit();
 
   const title = localizedRouteText(route, "title", lang);
-  const detailLink = detailHref ?? `/routedetail/${route.id}`;
+  const detailLink = detailHref ?? routeHref(route);
   const selectMode = selectable && Boolean(onToggleSelect);
   const isSelected = selectMode && selected;
   const isRemoving = selectMode && !selected && removing;
@@ -158,8 +160,8 @@ export default function RouteCard({
         {selectMode ? (
           image
         ) : (
-          // prefetch={false}: /routedetail/[id] wird nicht vorgerendert -> Prefetch-Payload existiert nicht (siehe ROUTING.md)
-          <Link href={`/routedetail/${route.id}`} prefetch={false}>
+          // prefetch={false}: /routes/[slug] wird nicht vorgerendert -> Prefetch-Payload existiert nicht (siehe ROUTING.md)
+          <Link href={routeHref(route)} prefetch={false}>
             {image}
           </Link>
         )}
@@ -220,7 +222,7 @@ export default function RouteCard({
         {selectMode ? (
           <div className="route-card-title">{title}</div>
         ) : (
-          <Link href={`/routedetail/${route.id}`} prefetch={false}>
+          <Link href={routeHref(route)} prefetch={false}>
             <div className="route-card-title">{title}</div>
           </Link>
         )}

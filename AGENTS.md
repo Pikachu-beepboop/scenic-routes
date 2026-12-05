@@ -14,8 +14,13 @@ nicht — Abweichungen fallen erst nach dem Deploy als 404 auf. Regeln, Skript
 
 # Links auf Route-Detailseiten
 
-Jeder `<Link href={"/routedetail/…"}>` bekommt `prefetch={false}`.
-`app/routedetail/[id]/page.tsx` ist die einzige dynamisch gerenderte Route
+Routenseiten liegen unter `/routes/<slug>` (Spalte `routes.slug`). Links immer
+ueber `routeHref(route)` aus `lib/routeHref.ts` bauen (Fallback `/routes/<id>`,
+die Seite leitet dann per 308 um) – nie `/routedetail/…` oder die ID von Hand.
+Die alte Adresse `/routedetail/<id>` existiert nur noch als 308-Umleitung.
+
+Jeder `<Link href={routeHref(…)}>` bekommt `prefetch={false}`.
+`app/routes/[slug]/page.tsx` ist die einzige dynamisch gerenderte Route
 (Edge-Runtime, kein `generateStaticParams`), deshalb existiert kein
 Prefetch-Payload und Next.js' Hintergrund-Prefetch laeuft auf Cloudflare Pages in
 einen 404. Details in [ROUTING.md](ROUTING.md).
