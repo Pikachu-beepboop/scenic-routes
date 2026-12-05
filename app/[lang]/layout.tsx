@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import RootDocument, { rootMetadata } from "../RootDocument";
-import { LANGUAGES, isLanguage } from "../../lib/i18n";
+import { isLanguage } from "../../lib/i18n";
 
 // Root-Layout aller Seiten mit Sprach-Präfix (Issue #40): /de/…, /en/…, /ru/….
 // Die Sprache kommt aus der Adresse und wird an <html lang> und den
