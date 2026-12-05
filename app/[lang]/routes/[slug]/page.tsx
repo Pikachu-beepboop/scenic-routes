@@ -20,13 +20,10 @@ import { DEFAULT_LANGUAGE, isLanguage, type Language } from "../../../../lib/i18
 // bisherige Seite (RouteDetailClient) mit den Daten vor – Beschreibung,
 // Kapitel und Highlights stehen damit im ausgelieferten HTML.
 //
-// Weiterhin die einzige dynamisch gerenderte Route der App: Cloudflare Pages
-// verlangt dafür die Edge-Runtime, und es gibt keinen Prefetch-Payload ->
-// Links hierher bleiben bei prefetch={false}. Hintergrund: ROUTING.md
+// Dynamisch gerendert (Edge-Runtime, wie alle Seiten unter /[lang]), es gibt
+// keinen Prefetch-Payload -> Links hierher bleiben bei prefetch={false}.
+// Hintergrund: ROUTING.md
 export const runtime = "edge";
-// Slugs kommen zur Laufzeit aus Supabase – das [lang]-Layout setzt
-// dynamicParams = false (nur de/en/ru), hier muss es wieder an sein.
-export const dynamicParams = true;
 
 type PageProps = { params: Promise<{ lang: string; slug: string }>; searchParams: Promise<SearchParams> };
 

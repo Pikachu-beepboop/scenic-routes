@@ -10,14 +10,13 @@ import { LANGUAGES, isLanguage } from "../../lib/i18n";
 
 export const metadata = rootMetadata;
 
-// Seiten ohne eigenes dynamisches Segment werden pro Sprache vorgerendert.
-// dynamicParams = false: unbekannte Sprachen liefern 404. (/routes/[slug] und
-// /routedetail/[id] setzen dynamicParams = true für ihren eigenen Parameter.)
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return LANGUAGES.map((lang) => ({ lang }));
-}
+// Edge-Runtime für ALLE Seiten unter /[lang] (gilt auch für die Unterseiten):
+// @cloudflare/next-on-pages kann nur Edge-Funktionen ausführen, und
+// vorgerenderte Seiten mit dynamischem [lang]-Segment lehnt der Adapter ab
+// ("Invalid prerender config"). Deshalb kein generateStaticParams /
+// dynamicParams – die Seiten werden pro Request gerendert. Unbekannte
+// Sprachcodes liefern weiterhin 404 (notFound() unten).
+export const runtime = "edge";
 
 export default async function LangLayout({
   children,

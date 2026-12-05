@@ -28,10 +28,16 @@ function localizeHref(lang: Language, href: Href): Href {
   return href;
 }
 
-/** Wie next/link, aber mit Sprach-Präfix. prefetch={false} bei Routen-Links bleibt Pflicht (ROUTING.md). */
-export default function Link({ href, ...rest }: NextLinkProps) {
+/**
+ * Wie next/link, aber mit Sprach-Präfix. prefetch ist standardmäßig AUS:
+ * Alle Seiten unter /[lang] laufen in der Edge-Runtime und werden pro Request
+ * gerendert – es gibt keine vorgerenderten Prefetch-Payloads, Hintergrund-
+ * Prefetches würden auf Cloudflare Pages in einen 404 laufen (ROUTING.md).
+ * prefetch={false} bei Routen-Links trotzdem explizit setzen.
+ */
+export default function Link({ href, prefetch = false, ...rest }: NextLinkProps) {
   const { lang } = useLanguage();
-  return <NextLink href={localizeHref(lang, href)} {...rest} />;
+  return <NextLink href={localizeHref(lang, href)} prefetch={prefetch} {...rest} />;
 }
 
 /** Wie useRouter() aus next/navigation; push/replace/prefetch setzen den Sprach-Präfix. */

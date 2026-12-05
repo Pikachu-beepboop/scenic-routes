@@ -152,11 +152,18 @@ vorgerendert werden (z. B. `generateStaticParams()` ueber alle Routen-IDs).
 ## Sprach-Präfix: `/de`, `/en`, `/ru` (Issue #40)
 
 * **Ordner:** alle Seiten unter `app/[lang]/…`, Root-Layout
-  `app/[lang]/layout.tsx` (`<html lang>` aus der Adresse,
-  `generateStaticParams` → de/en/ru, `dynamicParams = false` → andere Werte 404).
+  `app/[lang]/layout.tsx` (`<html lang>` aus der Adresse, andere Werte als
+  de/en/ru → `notFound()` → 404).
   `/admin` hat ein eigenes Root-Layout (`app/admin/layout.tsx`, englisch);
-  beide nutzen `app/RootDocument.tsx`. `/routes/[slug]` und
-  `/routedetail/[id]` setzen `dynamicParams = true` und bleiben Edge-Runtime.
+  beide nutzen `app/RootDocument.tsx`.
+* **Edge-Runtime für alles unter `/[lang]`:** das Layout setzt
+  `export const runtime = "edge"`, das gilt für alle Unterseiten. Kein
+  `generateStaticParams` / `dynamicParams`: `@cloudflare/next-on-pages` lehnt
+  vorgerenderte Seiten unter `[lang]` ab ("Invalid prerender config", "not
+  configured to run with the Edge Runtime"). Folge: **alle** Seiten werden pro
+  Request gerendert und es gibt für keine Seite mehr Prefetch-Payloads
+  (siehe oben) → `Link` aus `lib/i18n/navigation.tsx` setzt `prefetch={false}`
+  als Standard.
 * **Weiterleitung:** `middleware.ts` (bewusst nicht `proxy.ts`: der laeuft in
   Next.js 16 immer in Node.js, Cloudflare Pages kann nur Edge). Adressen ohne
   Präfix → 307 auf `/<lang>/…`, Query bleibt. Sprache: Cookie `lang` →

@@ -12,7 +12,6 @@ import { DEFAULT_LANGUAGE, isLanguage } from "../../../../lib/i18n";
 // Middleware setzt bei /routedetail/<id> zuerst den Sprach-Präfix davor, von
 // hier geht es weiter auf /<lang>/routes/<slug>.
 export const runtime = "edge";
-export const dynamicParams = true;
 
 type PageProps = { params: Promise<{ lang: string; id: string }>; searchParams: Promise<SearchParams> };
 

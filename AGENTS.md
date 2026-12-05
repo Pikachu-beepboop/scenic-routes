@@ -20,7 +20,8 @@ Präfix um (Cookie `lang` → `Accept-Language` → `en`). Im Code interne Pfade
 **ohne** Präfix schreiben und `Link`, `useRouter`, `usePathname` aus
 `@/lib/i18n/navigation` statt aus `next/link` / `next/navigation` importieren –
 die setzen bzw. entfernen den Präfix. Server-Code / Supabase-Redirects:
-`localePath(lang, path)` aus `lib/i18n`. Nicht auf `proxy.ts` umstellen
+`localePath(lang, path)` aus `lib/i18n`. `Link` aus `@/lib/i18n/navigation` hat `prefetch={false}` als Standard.
+Nicht auf `proxy.ts` umstellen
 (Node-Runtime, laeuft nicht auf Cloudflare Pages). Details in [ROUTING.md](ROUTING.md).
 
 # Links auf Route-Detailseiten
@@ -31,7 +32,7 @@ die Seite leitet dann per 308 um) – nie `/routedetail/…` oder die ID von Han
 Die alte Adresse `/routedetail/<id>` existiert nur noch als 308-Umleitung.
 
 Jeder `<Link href={routeHref(…)}>` bekommt `prefetch={false}`.
-`app/[lang]/routes/[slug]/page.tsx` ist die einzige dynamisch gerenderte Route
-(Edge-Runtime, kein `generateStaticParams`), deshalb existiert kein
+Alle Seiten unter `app/[lang]` sind dynamisch gerendert (Edge-Runtime aus
+`app/[lang]/layout.tsx`, kein `generateStaticParams`), deshalb existiert kein
 Prefetch-Payload und Next.js' Hintergrund-Prefetch laeuft auf Cloudflare Pages in
 einen 404. Details in [ROUTING.md](ROUTING.md).
