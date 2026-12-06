@@ -9,7 +9,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "@/lib/i18n/navigation";
 import { ArrowRight } from "lucide-react";
-import { supabasePublic, safeQuery } from "../../lib/supabase";
+import { supabasePublic } from "../../lib/supabase";
+import { selectRouteColumns } from "../../lib/selectRouteColumns";
+import { thumbSrc } from "../../lib/imageSrc";
 import { useLanguage } from "../LanguageContext";
 
 type Lang = "en" | "de" | "ru";
@@ -89,6 +91,25 @@ const FALLBACK_PHOTOS: Photo[] = [
   { src: "/amalfi_coast_road.jpg", title: "Amalfi Coast Road" },
   { src: "/toscana.jpg", title: "Tuscany" },
 ];
+
+/** Spalten für die zwei Foto-Stopps (statt select("*")). */
+const TEASER_COLUMNS = ["id", "image_url", "title", "title_en", "title_de", "title_ru"] as const;
+
+/**
+ * Die Foto-Stopps sind kleine Kreise (CSS-backgroundImage, kein onError) –
+ * deshalb das Vorschaubild vorladen und nur verwenden, wenn es wirklich
+ * existiert; sonst das Original (keine leeren Kacheln bei neuen Bildern).
+ */
+function resolveThumb(src: string): Promise<string> {
+  const thumb = thumbSrc(src);
+  if (!thumb || thumb === src) return Promise.resolve(src);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(thumb);
+    img.onerror = () => resolve(src);
+    img.src = thumb;
+  });
+}
 
 function pickTitle(row: Record<string, unknown>, lang: string): string {
   const v = row[`title_${lang}`] ?? row.title_en ?? row.title;
@@ -283,7 +304,8 @@ function AtlasMap({
 export default function PlanTripTeaser() {
   const { lang } = useLanguage();
   const tx = TEXT[(lang in TEXT ? lang : "en") as Lang];
-  const [photos, setPhotos] = useState<Photo[]>(FALLBACK_PHOTOS);
+  // Fallback-Fotos liegen in public/, ihre Vorschaubilder in public/thumbs/ (im Repo).
+  const [photos, setPhotos] = useState<Photo[]>(() => FALLBACK_PHOTOS.map((p) => ({ ...p, src: thumbSrc(p.src) })));
   const [visible, setVisible] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
 
@@ -291,7 +313,16 @@ export default function PlanTripTeaser() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const data = await safeQuery<Record<string, unknown>[]>(supabasePublic.from("routes").select("*").limit(200), "planTeaserPhotos");
+      let data: Record<string, unknown>[] | null = null;
+      try {
+        data = await selectRouteColumns(
+          TEASER_COLUMNS,
+          (select) => supabasePublic.from("routes").select(select).limit(200),
+          { label: "planTeaserPhotos", timeoutMs: 8000 },
+        );
+      } catch (err) {
+        console.error("planTeaserPhotos failed:", err);
+      }
       if (cancelled || !data) return;
       const withImg = data.filter((r: Record<string, unknown>) => typeof r.image_url === "string" && r.image_url);
       const featured = FEATURED_ROUTE_IDS.map((id) => withImg.find((r: Record<string, unknown>) => String(r.id) === id)).filter(
@@ -303,7 +334,9 @@ export default function PlanTripTeaser() {
         [rest[i], rest[j]] = [rest[j], rest[i]];
       }
       const picked = [...featured, ...rest].slice(0, 2).map((r: Record<string, unknown>) => ({ src: String(r.image_url), title: pickTitle(r, lang) }));
-      if (picked.length === 2) setPhotos(picked);
+      if (picked.length !== 2) return;
+      const srcs = await Promise.all(picked.map((p) => resolveThumb(p.src)));
+      if (!cancelled) setPhotos(picked.map((p, i) => ({ ...p, src: srcs[i] })));
     })();
     return () => {
       cancelled = true;

@@ -20,6 +20,15 @@
  * Aufruf:
  *   npm run images:optimize
  *
+ * Foto als PNG → zusätzlich als JPEG ablegen (einmalig, PNG bleibt liegen,
+ * weil Supabase noch darauf zeigen kann):
+ *   npm run images:optimize -- --to-jpg captain_cool_highway.png
+ *   → public/captain_cool_highway.jpg (q80 progressive, max. 1920 px)
+ *     + public/thumbs/captain_cool_highway_jpg.webp
+ *
+ * PNGs > 1 MB ohne Transparenz werden beim normalen Lauf als Warnung gemeldet
+ * („Foto als PNG – besser als JPG ablegen“), aber nicht umbenannt.
+ *
  * `sharp` ist nur devDependency und wird ausschließlich von diesem Skript
  * benutzt (nicht von App-Code / Edge-Routen).
  */
@@ -34,6 +43,8 @@ const THUMB_DIR = path.join(PUBLIC_DIR, "thumbs");
 const MAX_WIDTH = 1920;
 const THUMB_WIDTH = 800;
 const THUMB_QUALITY = 75;
+/** Ab dieser Größe wird ein PNG ohne Transparenz als „Foto als PNG“ gemeldet. */
+const PNG_PHOTO_WARN_BYTES = 1024 * 1024;
 /** Bilder ≤ MAX_WIDTH nur ersetzen, wenn das Ergebnis mind. so viel kleiner ist. */
 const MIN_SAVING = 0.1;
 
@@ -73,7 +84,67 @@ function fmt(bytes) {
   return `${(bytes / 1024).toFixed(0)} KB`;
 }
 
+/** true, wenn das Bild keinen Alphakanal hat oder alle Pixel deckend sind. */
+async function isOpaque(input, meta) {
+  if (!meta.hasAlpha) return true;
+  const stats = await sharp(input).stats();
+  return stats.isOpaque;
+}
+
+/** Thumb `thumbs/<name>_<endung>.webp` (800 px, q75) aus einem Buffer schreiben. */
+async function writeThumb(source, thumbFile) {
+  const thumb = await sharp(source, { animated: false })
+    .rotate()
+    .resize({ width: THUMB_WIDTH, withoutEnlargement: true })
+    .webp({ quality: THUMB_QUALITY })
+    .toBuffer();
+  writeFileSync(thumbFile, thumb);
+  return thumb.length;
+}
+
+/**
+ * `--to-jpg <datei.png>`: legt `<datei>.jpg` (JPEG q80 progressive, max.
+ * 1920 px) plus Thumb an. Das PNG bleibt unverändert liegen; eine schon
+ * vorhandene JPG wird nicht überschrieben.
+ */
+async function pngToJpg(name) {
+  mkdirSync(THUMB_DIR, { recursive: true });
+  const file = path.join(PUBLIC_DIR, path.basename(name));
+  if (path.extname(file).toLowerCase() !== ".png" || !existsSync(file)) {
+    throw new Error(`--to-jpg: ${name} ist keine PNG-Datei in public/`);
+  }
+  const jpgName = `${path.basename(file, path.extname(file))}.jpg`;
+  const jpgFile = path.join(PUBLIC_DIR, jpgName);
+  if (existsSync(jpgFile)) throw new Error(`--to-jpg: ${jpgName} existiert schon – nichts geändert.`);
+
+  const input = readFileSync(file);
+  const meta = await sharp(input).metadata();
+  if (!(await isOpaque(input, meta))) {
+    console.warn(`Achtung: ${path.basename(file)} hat Transparenz – im JPG wird sie weiß.`);
+  }
+  const pipeline = sharp(input, { animated: false })
+    .rotate()
+    .keepIccProfile()
+    .flatten({ background: "#ffffff" });
+  if (displayWidth(meta) > MAX_WIDTH) pipeline.resize({ width: MAX_WIDTH, withoutEnlargement: true });
+  const out = await encode(pipeline, ".jpg").toBuffer();
+  writeFileSync(jpgFile, out);
+  const thumbBytes = await writeThumb(out, path.join(THUMB_DIR, thumbName(jpgName)));
+
+  console.log(`${path.basename(file)}  ${fmt(input.length)}  (bleibt liegen)`);
+  console.log(`${jpgName}  ${fmt(out.length)}`);
+  console.log(`thumbs/${thumbName(jpgName)}  ${fmt(thumbBytes)}`);
+}
+
 async function main() {
+  const toJpg = process.argv.indexOf("--to-jpg");
+  if (toJpg !== -1) {
+    const name = process.argv[toJpg + 1];
+    if (!name) throw new Error("--to-jpg braucht einen Dateinamen, z. B. --to-jpg captain_cool_highway.png");
+    await pngToJpg(name);
+    return;
+  }
+
   mkdirSync(THUMB_DIR, { recursive: true });
 
   const files = readdirSync(PUBLIC_DIR)
@@ -82,6 +153,7 @@ async function main() {
     .sort();
 
   const rows = [];
+  const pngPhotos = [];
   let totalBefore = 0;
   let totalAfter = 0;
   let totalThumbs = 0;
@@ -102,6 +174,10 @@ async function main() {
       totalBefore += before;
       totalAfter += before;
       continue;
+    }
+
+    if (ext === ".png" && before > PNG_PHOTO_WARN_BYTES && (await isOpaque(input, meta))) {
+      pngPhotos.push({ name, before });
     }
 
     const width = displayWidth(meta);
@@ -138,13 +214,7 @@ async function main() {
 
     // b) Thumb (immer nach dem Original schreiben → Thumb ist neuer)
     const source = after === before ? input : out;
-    const thumb = await sharp(source, { animated: false })
-      .rotate()
-      .resize({ width: THUMB_WIDTH, withoutEnlargement: true })
-      .webp({ quality: THUMB_QUALITY })
-      .toBuffer();
-    writeFileSync(thumbFile, thumb);
-    totalThumbs += thumb.length;
+    totalThumbs += await writeThumb(source, thumbFile);
 
     rows.push({ name, before, after, note });
     totalBefore += before;
@@ -163,6 +233,13 @@ async function main() {
     `${"Summe".padEnd(w)}  ${fmt(totalBefore).padStart(10)}  ${fmt(totalAfter).padStart(10)}  ${rows.length} Dateien`,
   );
   console.log(`${"thumbs/".padEnd(w)}  ${"".padStart(10)}  ${fmt(totalThumbs).padStart(10)}`);
+
+  for (const p of pngPhotos) {
+    console.warn(
+      `Warnung: ${p.name} (${fmt(p.before)}) – Foto als PNG – besser als JPG ablegen ` +
+        `(npm run images:optimize -- --to-jpg ${p.name}).`,
+    );
+  }
 }
 
 main().catch((err) => {
