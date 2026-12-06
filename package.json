@@ -9,7 +9,8 @@
     "lint": "eslint",
     "corridor:check": "node --experimental-strip-types scripts/check-route-corridor.ts",
     "images:check": "node scripts/normalize-image-names.mjs",
-    "images:normalize": "node scripts/normalize-image-names.mjs --apply"
+    "images:normalize": "node scripts/normalize-image-names.mjs --apply",
+    "images:optimize": "node scripts/optimize-images.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.105.3",
@@ -34,6 +35,7 @@
     "@types/react-simple-maps": "^3.0.6",
     "eslint": "^9",
     "eslint-config-next": "16.2.3",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

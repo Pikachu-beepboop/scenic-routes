@@ -30,6 +30,7 @@ import { useLanguage } from "../LanguageContext";
 import { useUnit } from "../UnitContext";
 import { formatDistance } from "@/lib/formatDistance";
 import { routeHref } from "../../lib/routeHref";
+import { routeThumbProps } from "../../lib/imageSrc";
 
 export type RouteCardRoute = {
   id: string;
@@ -126,11 +127,8 @@ export default function RouteCard({
 
   const image = (
     <img
-      src={route.image_url || fallbackImage}
+      {...routeThumbProps(route.image_url, fallbackImage)}
       alt={title}
-      onError={(e) => {
-        e.currentTarget.src = fallbackImage;
-      }}
     />
   );
 

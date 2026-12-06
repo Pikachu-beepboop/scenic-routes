@@ -5,6 +5,7 @@ import Link from "@/lib/i18n/navigation";
 import { useRouter, usePathname } from "@/lib/i18n/navigation";
 import { supabase, safeQuery, withTimeout } from "../../../lib/supabase";
 import { routeHref } from "../../../lib/routeHref";
+import { routeThumbProps } from "../../../lib/imageSrc";
 import { useAuth, signOutSafe } from "../../../lib/useAuth";
 import { deleteTrip, fetchTrips, type Trip } from "../../../lib/trips";
 import AuthModal from "../AuthModal";
@@ -828,7 +829,7 @@ export default function MyTripsPage() {
                           return (
                             <div key={trip.id} className="saved-preview-item">
                               <Link href={`/trip?id=${trip.id}`} className="saved-preview-thumb">
-                                <img src={preview} alt={trip.title} onError={(e) => { e.currentTarget.src = "/amalfi_coast_road.jpg"; }} />
+                                <img {...routeThumbProps(preview, "/amalfi_coast_road.jpg")} alt={trip.title} />
                               </Link>
                               <div>
                                 <p className="saved-preview-country">{countries.join(" · ") || t("home.popular.fallbackType")}</p>
@@ -875,7 +876,7 @@ export default function MyTripsPage() {
                     {savedRoutes.map((route: any) => (
                       <div key={route.id} className="saved-preview-item">
                         <Link href={routeHref(route)} prefetch={false} className="saved-preview-thumb">
-                          <img src={route.image_url || "/amalfi_coast_road.jpg"} alt={localizedText(route, "title", lang)} onError={(e) => { e.currentTarget.src = "/amalfi_coast_road.jpg"; }} />
+                          <img {...routeThumbProps(route.image_url, "/amalfi_coast_road.jpg")} alt={localizedText(route, "title", lang)} />
                         </Link>
                         <div>
                           <p className="saved-preview-country">{route.country || t("home.popular.fallbackType")}</p>
@@ -939,7 +940,7 @@ export default function MyTripsPage() {
                     return (
                       <div key={trip.id} className="mobile-route-row">
                         <Link href={`/trip?id=${trip.id}`} className="mobile-route-thumb">
-                          <img src={preview} alt={trip.title} onError={(e) => { e.currentTarget.src = "/amalfi_coast_road.jpg"; }} />
+                          <img {...routeThumbProps(preview, "/amalfi_coast_road.jpg")} alt={trip.title} />
                         </Link>
                         <div className="mobile-route-info">
                           <p className="mobile-route-country">{countries.join(" · ") || t("home.popular.fallbackType")}</p>
@@ -974,7 +975,7 @@ export default function MyTripsPage() {
                 {displayedRoutes.map((route: any) => (
                   <div key={route.id} className="mobile-route-row">
                     <Link href={routeHref(route)} prefetch={false} className="mobile-route-thumb">
-                      <img src={route.image_url || "/amalfi_coast_road.jpg"} alt={localizedText(route, "title", lang)} onError={(e) => { e.currentTarget.src = "/amalfi_coast_road.jpg"; }} />
+                      <img {...routeThumbProps(route.image_url, "/amalfi_coast_road.jpg")} alt={localizedText(route, "title", lang)} />
                     </Link>
                     <div className="mobile-route-info">
                       <p className="mobile-route-country">{route.country || t("home.popular.fallbackType")}</p>
