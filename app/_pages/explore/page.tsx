@@ -5,6 +5,7 @@ import Link from "@/lib/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useRouter, usePathname } from "@/lib/i18n/navigation";
 import { supabase, supabasePublic, withTimeout, safeQuery } from "../../../lib/supabase";
+import { selectRouteColumns } from "../../../lib/selectRouteColumns";
 import { routeHref } from "../../../lib/routeHref";
 import { routeThumbProps } from "../../../lib/imageSrc";
 import { useAuth, signOutSafe } from "../../../lib/useAuth";
@@ -85,18 +86,11 @@ function field(route: Route, key: string): unknown {
  * So bleibt Explore nie leer, nur weil eine Spalte umbenannt wurde.
  */
 async function selectExploreRoutes(): Promise<Route[]> {
-  let columns: string[] = [...EXPLORE_COLUMNS];
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const { data, error } = await withTimeout(supabasePublic.from("routes").select(columns.join(", ")), 10000);
-    if (!error) return (data as unknown as Route[]) || [];
-    const missing = /column\s+\S*?\.?"?(\w+)"?\s+does not exist/i.exec(error.message ?? "")?.[1];
-    if (error.code !== "42703" || !missing || !columns.includes(missing)) break;
-    console.warn(`fetchRoutes: Spalte "${missing}" fehlt in routes – wird weggelassen.`);
-    columns = columns.filter((c) => c !== missing);
-  }
-  const { data, error } = await withTimeout(supabasePublic.from("routes").select("*"), 10000);
-  if (error) throw error;
-  return (data as Route[]) || [];
+  return selectRouteColumns<Route>(
+    EXPLORE_COLUMNS,
+    (select) => supabasePublic.from("routes").select(select),
+    { label: "fetchRoutes", timeoutMs: 10000 },
+  );
 }
 
 // Feste, logische Reihenfolge (kurz → lang) statt alphabetischer Sortierung

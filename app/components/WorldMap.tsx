@@ -14,7 +14,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "@/lib/i18n/navigation";
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from "react-simple-maps";
-import { supabasePublic, safeQuery } from "../../lib/supabase";
+import { supabasePublic } from "../../lib/supabase";
+import { selectRouteColumns } from "../../lib/selectRouteColumns";
+import { thumbSrc, imageFallbackChain } from "../../lib/imageSrc";
 import { routeHref } from "../../lib/routeHref";
 import { useTheme } from "next-themes";
 import { useLanguage } from "../LanguageContext";
@@ -145,6 +147,15 @@ function localized(row: Record<string, unknown>, field: string, lang: string): s
   return typeof value === "string" ? value.trim() : "";
 }
 
+/** Spalten, die toMapRoute() liest (statt select("*")). */
+const WORLD_MAP_COLUMNS = [
+  "id", "slug",
+  "title", "title_en", "title_de", "title_ru",
+  "description", "description_en", "description_de", "description_ru",
+  "country", "distance_km", "image_url",
+  "latitude", "longitude", "start_lat", "start_lng", "end_lat", "end_lng",
+] as const;
+
 /** Eine Zeile aus der Datenbank -> Kartenpunkt. Bevorzugt latitude/longitude, sonst Start/Ende der Route. */
 function toMapRoute(row: Record<string, unknown>, lang: string): MapRoute | null {
   let lat = num(row.latitude);
@@ -196,17 +207,24 @@ export default function WorldMap() {
     setMounted(true);
     let cancelled = false;
     (async () => {
-      // "*" statt fester Spaltenliste: je nach Datenstand gibt es latitude/longitude
-      // oder start_lat/start_lng — eine fehlende Spalte würde die Abfrage sonst scheitern lassen.
+      // Nur die Spalten, die toMapRoute() braucht. Je nach Datenstand gibt es
+      // latitude/longitude oder nur start_*/end_* — fehlende Spalten lässt
+      // selectRouteColumns() weg (Rückfall: select("*")).
       // Seitenweise laden: Supabase liefert pro Abfrage höchstens 1000 Zeilen —
       // so stimmen die Zahlen auch bei 1000+ Routen.
       const PAGE = 1000;
       const all: Record<string, unknown>[] = [];
       for (let from = 0; ; from += PAGE) {
-        const data = await safeQuery<Record<string, unknown>[]>(
-          supabasePublic.from("routes").select("*").order("id", { ascending: true }).range(from, from + PAGE - 1),
-          "worldMapRoutes",
-        );
+        let data: Record<string, unknown>[] | null = null;
+        try {
+          data = await selectRouteColumns(
+            WORLD_MAP_COLUMNS,
+            (select) => supabasePublic.from("routes").select(select).order("id", { ascending: true }).range(from, from + PAGE - 1),
+            { label: "worldMapRoutes", timeoutMs: 8000 },
+          );
+        } catch (err) {
+          console.error("worldMapRoutes failed:", err);
+        }
         if (!data) break;
         all.push(...data);
         if (data.length < PAGE || cancelled) break;
@@ -387,7 +405,7 @@ export default function WorldMap() {
         img.src = src;
         if (img.complete) resolve();
       });
-    Promise.all([wait(sideChange ? 420 : 340), Promise.race([preload(active.image_url), wait(1200)])]).then(() => {
+    Promise.all([wait(sideChange ? 420 : 340), Promise.race([preload(thumbSrc(active.image_url)), wait(1200)])]).then(() => {
       if (cancelled) return;
       setPrevImg(shown.image_url || null);
       setShown(active);
@@ -684,16 +702,25 @@ export default function WorldMap() {
           onMouseLeave={() => setHovering(false)}
         >
           <Link href={routeHref(shown)} prefetch={false} className="wm-card-img" aria-label={shown.title}>
-            {prevImg && <img src={prevImg} alt="" aria-hidden="true" />}
+            {prevImg && (
+              <img
+                src={thumbSrc(prevImg)}
+                alt=""
+                aria-hidden="true"
+                onError={imageFallbackChain(thumbSrc(prevImg), prevImg, "/amalfi_coast_road.jpg")}
+              />
+            )}
             <img
               key={shown.id}
               className="wm-img-new"
-              src={shown.image_url || "/amalfi_coast_road.jpg"}
+              src={thumbSrc(shown.image_url || "/amalfi_coast_road.jpg")}
               alt=""
               onLoad={measure}
-              onError={(e) => {
-                e.currentTarget.src = "/amalfi_coast_road.jpg";
-              }}
+              onError={imageFallbackChain(
+                thumbSrc(shown.image_url || "/amalfi_coast_road.jpg"),
+                shown.image_url,
+                "/amalfi_coast_road.jpg",
+              )}
             />
           </Link>
           <div className="wm-card-body">
