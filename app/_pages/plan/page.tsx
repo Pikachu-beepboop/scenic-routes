@@ -28,6 +28,7 @@ import { useUnit } from "../../UnitContext";
 import { formatDistance } from "@/lib/formatDistance";
 import { supabasePublic, safeQuery, getSessionSafe } from "../../../lib/supabase";
 import { routeHref } from "../../../lib/routeHref";
+import { routeThumbProps } from "../../../lib/imageSrc";
 import { useAuth } from "../../../lib/useAuth";
 import type { TranslationKey } from "@/lib/i18n";
 import {
@@ -1659,11 +1660,8 @@ function PlanPageContent() {
                           return (
                             <div key={candidate.route.id} className="rp-acc-item">
                               <img
-                                src={candidate.route.image_url || "/iceland.jpg"}
+                                {...routeThumbProps(candidate.route.image_url, "/iceland.jpg")}
                                 alt={name}
-                                onError={(e) => {
-                                  e.currentTarget.src = "/iceland.jpg";
-                                }}
                               />
                               <div className="rp-acc-text">
                                 <div className="rp-acc-name">{name}</div>

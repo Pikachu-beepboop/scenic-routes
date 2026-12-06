@@ -114,6 +114,11 @@ const FEATURES = [
   { icon: BookOpen, titleKey: "home.features.stories.title" as const, textKey: "home.features.stories.text" as const },
 ];
 
+/** Spalten für die Featured Routes (Karte: Land, Titel, Beschreibung, Bild; slug für routeHref). */
+const FEATURED_COLUMNS =
+  "id, slug, title, title_en, title_de, title_ru, description, description_en, description_de, description_ru, " +
+  "country, distance_km, duration, image_url";
+
 // GEÄNDERT: Admin-Status kommt jetzt aus der Datenbank (lib/useIsAdmin.ts) statt aus NEXT_PUBLIC_ADMIN_EMAILS.
 
 type Route = {
@@ -137,7 +142,8 @@ type Route = {
   description_en?: string;
   description_de?: string;
   description_ru?: string;
-  [key: string]: unknown;
+  // Kein Index-Typ mehr: die Featured-Abfrage lädt nur FEATURED_COLUMNS, damit
+  // TypeScript meldet, wenn der Code ein Feld nutzt, das nicht geladen wird.
 };
 
 // NEU (Trilingual): liest ein übersetzbares Feld (title, description) sprachabhängig
@@ -145,10 +151,11 @@ type Route = {
 // einsprachige Spalte (Übergangszeit / Fallback-Routen ohne _en/_de/_ru).
 function localizedRouteText(route: Route | null | undefined, field: "title" | "description", lang: string): string {
   if (!route) return "";
-  const specific = route[`${field}_${lang}`];
-  const en = route[`${field}_en`];
-  const de = route[`${field}_de`];
-  const legacy = route[field];
+  const record = route as unknown as Record<string, unknown>;
+  const specific = record[`${field}_${lang}`];
+  const en = record[`${field}_en`];
+  const de = record[`${field}_de`];
+  const legacy = record[field];
   const value = specific || en || de || legacy;
   return typeof value === "string" ? value : "";
 }
@@ -280,9 +287,13 @@ function PopularCarousel({ routes }: { routes: Route[] }) {
                 : undefined
             }
           >
+            {/* Bewusst das (optimierte) Original statt Thumb: die Karte ist bis zu
+                1500 × 680 px groß, ein 800-px-Vorschaubild würde unscharf. */}
             <img
               src={route.image_url || "/pacific_route_highway.jpg"}
               alt={routeTitle}
+              loading="lazy"
+              decoding="async"
               onError={(e) => {
                 e.currentTarget.src = "/pacific_route_highway.jpg";
               }}
@@ -381,7 +392,8 @@ export default function HomePage() {
       const data = await safeQuery<Route[]>(
         supabasePublic
           .from("routes")
-          .select("*")
+          // Nur die Spalten der Featured-Karten (+ slug für routeHref) statt "*"
+          .select(FEATURED_COLUMNS)
           .eq("featured", true)
           .order("featured_order", { ascending: true })
           .limit(10),
@@ -1122,6 +1134,8 @@ export default function HomePage() {
             <img
               src={heroImage}
               alt="Hero"
+              loading="eager"
+              fetchPriority="high"
               style={{
                 width: "100%",
                 height: "100%",

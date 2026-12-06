@@ -893,6 +893,8 @@ export default function RouteDetailClient({ initialRoute }: { initialRoute: Rout
                     <motion.img
                         src={route?.image_url}
                         alt={routeTitle}
+                        loading="eager"
+                        fetchPriority="high"
                         className="ra-hero-img"
                         style={{ y: heroY }}
                     />

@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useRouter, usePathname } from "@/lib/i18n/navigation";
 import { supabase, supabasePublic, withTimeout, safeQuery } from "../../../lib/supabase";
 import { routeHref } from "../../../lib/routeHref";
+import { routeThumbProps } from "../../../lib/imageSrc";
 import { useAuth, signOutSafe } from "../../../lib/useAuth";
 import { useTheme } from "next-themes";
 import { ThemeSwitch } from "../../components/ThemeSwitch";
@@ -24,23 +25,78 @@ import {
   Check, Clock, Heart, Mountain, Route as RouteIcon, Sun, LayoutList, LayoutGrid, MapPin,
 } from "lucide-react";
 
+/**
+ * Spalten, die Explore aus `routes` lädt (statt `select("*")` mit allen
+ * Kapiteln und Langtexten). Gebraucht von Karten (RouteCard), Listenzeilen,
+ * Filtern (Land, Fahrzeit, Typ, Monat), Suche/Live-Vorschlägen, Sortierung,
+ * Länder-Zählern, Hero-Slider und routeHref (slug).
+ * Neue Felder hier UND im Typ `Route` ergänzen.
+ */
+const EXPLORE_COLUMNS = [
+  "id", "slug",
+  "title", "title_en", "title_de", "title_ru",
+  "description", "description_en", "description_de", "description_ru",
+  "route_highlights", "route_highlights_en", "route_highlights_de", "route_highlights_ru",
+  "country", "distance_km", "duration", "type", "image_url",
+  "season", "best_season", "elevation_gain_m",
+  "scenic_score", "hero_slide", "hero_order",
+] as const;
+
 type Route = {
   id: string;
   slug?: string | null;
   title: string;
-  title_en?: string;
-  title_de?: string;
+  title_en?: string | null;
+  title_de?: string | null;
+  title_ru?: string | null;
+  description?: string | null;
+  description_en?: string | null;
+  description_de?: string | null;
+  description_ru?: string | null;
+  route_highlights?: string | null;
+  route_highlights_en?: string | null;
+  route_highlights_de?: string | null;
+  route_highlights_ru?: string | null;
   country: string;
-  distance_km?: number;
-  image_url?: string;
-  duration?: string;
-  type?: string;
-  description?: string;
-  description_en?: string;
-  description_de?: string;
-  rating?: number;
-  [key: string]: unknown;
+  distance_km?: number | null;
+  duration?: string | null;
+  type?: string | null;
+  image_url?: string | null;
+  season?: string | null;
+  best_season?: string | null;
+  elevation_gain_m?: number | string | null;
+  scenic_score?: number | string | null;
+  hero_slide?: boolean | null;
+  hero_order?: number | null;
+  /** Noch keine Spalte (später per Google berechnet) – sobald es sie gibt, in EXPLORE_COLUMNS ergänzen. */
+  drive_minutes?: number | null;
 };
+
+/** Feld per Namen lesen (für sprachabhängige Spalten wie `title_${lang}`). */
+function field(route: Route, key: string): unknown {
+  return (route as unknown as Record<string, unknown>)[key];
+}
+
+/**
+ * Lädt die Routen mit EXPLORE_COLUMNS. Fehlt eine Spalte in der Datenbank
+ * (PostgREST-Fehler 42703 "column routes.x does not exist"), wird sie
+ * weggelassen und erneut gefragt; als letzte Rückfallebene `select("*")`.
+ * So bleibt Explore nie leer, nur weil eine Spalte umbenannt wurde.
+ */
+async function selectExploreRoutes(): Promise<Route[]> {
+  let columns: string[] = [...EXPLORE_COLUMNS];
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const { data, error } = await withTimeout(supabasePublic.from("routes").select(columns.join(", ")), 10000);
+    if (!error) return (data as unknown as Route[]) || [];
+    const missing = /column\s+\S*?\.?"?(\w+)"?\s+does not exist/i.exec(error.message ?? "")?.[1];
+    if (error.code !== "42703" || !missing || !columns.includes(missing)) break;
+    console.warn(`fetchRoutes: Spalte "${missing}" fehlt in routes – wird weggelassen.`);
+    columns = columns.filter((c) => c !== missing);
+  }
+  const { data, error } = await withTimeout(supabasePublic.from("routes").select("*"), 10000);
+  if (error) throw error;
+  return (data as Route[]) || [];
+}
 
 // Feste, logische Reihenfolge (kurz → lang) statt alphabetischer Sortierung
 const DURATION_ORDER = ["Half day", "Full day", "Weekend trip", "Multi-day journey"];
@@ -51,15 +107,15 @@ function sortByDurationLength(a: string, b: string) {
 }
 
 /** Text in der aktuellen Sprache (Feld_<lang>, sonst _en, _de, sonst Grundfeld). */
-function localized(route: Route, field: string, lang: string): string {
-  const value = route[`${field}_${lang}`] || route[`${field}_en`] || route[`${field}_de`] || route[field];
+function localized(route: Route, name: string, lang: string): string {
+  const value = field(route, `${name}_${lang}`) || field(route, `${name}_en`) || field(route, `${name}_de`) || field(route, name);
   return typeof value === "string" ? value.trim() : "";
 }
 
 /** Erster brauchbarer Text aus mehreren möglichen Spalten ("NULL" zählt als leer). */
 function firstText(route: Route, keys: string[]): string {
   for (const key of keys) {
-    const value = route[key];
+    const value = field(route, key);
     if (typeof value === "string" && value.trim() && value.trim().toUpperCase() !== "NULL") return value.trim();
     if (typeof value === "number" && !Number.isNaN(value)) return String(value);
   }
@@ -265,9 +321,7 @@ function ExplorePageInner() {
   async function fetchRoutes() {
     setLoading(true);
     try {
-      const { data, error } = await withTimeout(supabasePublic.from("routes").select("*"), 10000);
-      if (error) throw error;
-      setRoutes((data as Route[]) || []);
+      setRoutes(await selectExploreRoutes());
     } catch (err) {
       console.error("fetchRoutes failed:", err);
       setRoutes([]);
@@ -403,7 +457,8 @@ function ExplorePageInner() {
       case "name": return [...list].sort((a, b) => localized(a, "title", lang).localeCompare(localized(b, "title", lang)));
       case "short": return [...list].sort((a, b) => km(a) - km(b));
       case "long": return [...list].sort((a, b) => km(b) - km(a));
-      default: return [...list].sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+      // "Beliebt": nach scenic_score (eine Spalte 'rating' gibt es nicht)
+      default: return [...list].sort((a, b) => (Number(b.scenic_score) || 0) - (Number(a.scenic_score) || 0));
     }
   }, [routes, matches, sort, lang]);
 
@@ -756,7 +811,7 @@ function ExplorePageInner() {
     return (
       <article className="xp-row" key={route.id}>
         <Link href={href} prefetch={false} className="xp-row-media" aria-label={title}>
-          <img src={route.image_url || "/forest.jpg"} alt="" loading="lazy" onError={(e) => { e.currentTarget.src = "/forest.jpg"; }} />
+          <img {...routeThumbProps(route.image_url, "/forest.jpg")} alt="" />
         </Link>
         <div className="xp-row-info">
           <span className="xp-row-country">{route.country}</span>
@@ -1564,7 +1619,12 @@ function ExplorePageInner() {
           <div className="xp-hero-bg" aria-hidden="true">
             {slides.map((s, i) => (
               <div key={s.src + i} className={`xp-slide ${i === slide ? "on" : ""}`}>
-                <img src={s.src} alt="" onError={(e) => { e.currentTarget.src = "/forest.jpg"; }} />
+                <img
+                  src={s.src}
+                  alt=""
+                  {...(i === 0 ? { loading: "eager" as const, fetchPriority: "high" as const } : { loading: "lazy" as const, decoding: "async" as const })}
+                  onError={(e) => { e.currentTarget.src = "/forest.jpg"; }}
+                />
               </div>
             ))}
             <div className="xp-veil" />
@@ -1641,7 +1701,7 @@ function ExplorePageInner() {
                           onMouseEnter={() => setActiveSuggestion(i)}
                           onClick={() => pickSuggestion(i)}
                         >
-                          <img src={r.image_url || "/forest.jpg"} alt="" />
+                          <img {...routeThumbProps(r.image_url, "/forest.jpg")} alt="" />
                           <span>
                             <b>{highlight(localized(r, "title", lang) || r.title)}</b>
                             <small>{[r.country, r.distance_km ? `${Math.round(Number(r.distance_km))} km` : ""].filter(Boolean).join(", ")}</small>
