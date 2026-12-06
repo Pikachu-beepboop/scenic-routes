@@ -70,3 +70,31 @@ bislang auf Dateien, die nie im Repo lagen. Die Felder stehen jetzt auf `NULL`,
 die Detailseite fällt damit auf `image_url` zurück. Sobald die drei Bilder
 vorliegen, können sie als `grossglockner_high_alpine_road_1.jpg` … `_3.jpg`
 abgelegt und die Spalten wieder gesetzt werden.
+
+## Bilder optimieren
+
+```bash
+npm run images:optimize
+```
+
+Ausführen, **nachdem neue Bilder in `public/` gelegt wurden** (und vor dem
+Commit). Das Skript (`scripts/optimize-images.mjs`, nutzt `sharp` als
+devDependency) bearbeitet nur Bilddateien **direkt** in `public/`
+(`jpg`, `jpeg`, `png`, `webp`, `avif`) – keine Unterordner (`og/`, `fonts/`,
+`geo/`, `avatars/`), keine SVGs.
+
+- **Überschreibt das Original** an gleicher Stelle, mit gleichem Namen und
+  gleichem Format: max. 1920 px breit (nie vergrößert), JPEG Qualität 80
+  progressive, WebP 80, AVIF 55, PNG verlustfrei neu komprimiert. Die Namen
+  bleiben gleich, weil `routes.image_url` / `routes.image1`–`image5` darauf
+  zeigen. Bilder ≤ 1920 px werden nur ersetzt, wenn sie dabei mindestens 10 %
+  kleiner werden. Wer das Kamera-Original behalten will, muss es vorher
+  woanders sichern.
+- **Legt ein Vorschaubild an**: `public/thumbs/<name>_<endung>.webp`
+  (800 px breit, Qualität 75), z. B. `garden_route.jpg` →
+  `thumbs/garden_route_jpg.webp`. Karten und Listen laden über
+  `thumbSrc()` aus `lib/imageSrc.ts` dieses Thumb und fallen bei einem Fehler
+  auf das Original zurück.
+- Idempotent: Bilder ≤ 1920 px mit einem Thumb, das neuer als das Original ist,
+  werden übersprungen. Am Ende steht eine Liste mit Größe vorher/nachher und
+  der Summe.
