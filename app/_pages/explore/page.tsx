@@ -32,13 +32,14 @@ import {
  * Länder-Zählern, Hero-Slider und routeHref (slug).
  * Neue Felder hier UND im Typ `Route` ergänzen.
  */
+// type wieder ergänzen, sobald die Spalte existiert (Filter 'Charakter' + Fahrzeit-Schätzung). Saison steht in 'season'.
 const EXPLORE_COLUMNS = [
   "id", "slug",
   "title", "title_en", "title_de", "title_ru",
   "description", "description_en", "description_de", "description_ru",
   "route_highlights", "route_highlights_en", "route_highlights_de", "route_highlights_ru",
-  "country", "distance_km", "duration", "type", "image_url",
-  "season", "best_season", "elevation_gain_m",
+  "country", "distance_km", "duration", "image_url",
+  "season", "elevation_gain_m",
   "scenic_score", "hero_slide", "hero_order",
 ] as const;
 
